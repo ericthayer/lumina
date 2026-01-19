@@ -28,19 +28,6 @@ const CompareSlider: React.FC<CompareSliderProps> = ({ before, after }) => {
     isDragging.current = false;
   };
 
-  const handleClick = (e: React.MouseEvent) => {
-    // If we were just dragging, don't trigger toggle
-    if (isDragging.current) return;
-    
-    // Simple toggle between original and result for quick check
-    // If the slider is closer to 0, jump to 100, and vice versa.
-    if (sliderPos > 50) {
-      setSliderPos(0);
-    } else {
-      setSliderPos(100);
-    }
-  };
-
   useEffect(() => {
     window.addEventListener('mouseup', handleMouseUp);
     return () => window.removeEventListener('mouseup', handleMouseUp);
@@ -53,7 +40,6 @@ const CompareSlider: React.FC<CompareSliderProps> = ({ before, after }) => {
       onMouseMove={handleMove}
       onMouseDown={handleMouseDown}
       onTouchMove={handleMove}
-      onClick={handleClick}
     >
       {/* After Image (Full width background) */}
       <img 
@@ -103,7 +89,7 @@ const CompareSlider: React.FC<CompareSliderProps> = ({ before, after }) => {
       {/* Interaction Hint */}
       <div className="absolute inset-x-0 bottom-6 flex justify-center opacity-0 group-hover:opacity-100 transition-opacity z-20 pointer-events-none">
         <div className="bg-black/60 backdrop-blur-sm text-white text-[10px] font-bold px-4 py-2 rounded-full uppercase tracking-[0.2em]">
-          Drag handle or click to toggle
+          Drag handle to compare
         </div>
       </div>
     </div>

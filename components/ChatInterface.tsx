@@ -13,8 +13,10 @@ interface ChatInterfaceProps {
 
 const ChatInterface: React.FC<ChatInterfaceProps> = ({ onSendMessage, messages, isTyping, onClearChat, currentStyle }) => {
   const [input, setInput] = useState('');
+  const [showQuickTips, setShowQuickTips] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const tipsRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (scrollRef.current) {
@@ -29,6 +31,19 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({ onSendMessage, messages, 
       textareaRef.current.style.height = `${newHeight}px`;
     }
   }, [input]);
+
+  // Close tips menu when clicking outside
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (tipsRef.current && !tipsRef.current.contains(event.target as Node)) {
+        setShowQuickTips(false);
+      }
+    };
+    if (showQuickTips) {
+      document.addEventListener('mousedown', handleClickOutside);
+    }
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, [showQuickTips]);
 
   const handleSubmit = (e?: React.FormEvent) => {
     e?.preventDefault();
@@ -64,9 +79,9 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({ onSendMessage, messages, 
   }, [currentStyle]);
 
   return (
-    <div className="flex flex-col h-[600px] bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden transition-colors">
+    <div className="flex flex-col h-[600px] bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden transition-colors relative">
       {/* Header */}
-      <div className="p-5 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between bg-white/50 dark:bg-slate-900/50 backdrop-blur-sm">
+      <div className="p-5 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between bg-white/50 dark:bg-slate-900/50 backdrop-blur-sm z-20">
         <div className="flex items-center gap-3">
           <div className="relative">
             <div className="w-10 h-10 rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-600 dark:text-slate-400">
@@ -79,15 +94,60 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({ onSendMessage, messages, 
             <span className="text-[10px] font-bold text-green-600 uppercase tracking-widest">Active Now</span>
           </div>
         </div>
-        <button 
-          onClick={onClearChat}
-          className="p-2 text-slate-400 hover:text-red-500 transition-colors"
-          title="Clear Chat History"
-          aria-label="Clear chat history"
-        >
-          <Icon name="Trash2" size={18} />
-        </button>
+        <div className="flex items-center gap-1">
+          <button 
+            onClick={() => setShowQuickTips(!showQuickTips)}
+            className={`p-2 transition-all rounded-lg ${showQuickTips ? 'bg-blue-100 text-blue-600 dark:bg-blue-900/40' : 'text-slate-400 hover:text-blue-500'}`}
+            title="Design Tips"
+            aria-label="Toggle Quick Tips"
+            aria-expanded={showQuickTips}
+          >
+            <Icon name="Lightbulb" size={18} />
+          </button>
+          <button 
+            onClick={onClearChat}
+            className="p-2 text-slate-400 hover:text-red-500 transition-colors"
+            title="Clear Chat History"
+            aria-label="Clear chat history"
+          >
+            <Icon name="Trash2" size={18} />
+          </button>
+        </div>
       </div>
+
+      {/* Quick Tips Overlay */}
+      {showQuickTips && (
+        <div 
+          ref={tipsRef}
+          className="absolute top-[72px] left-4 right-4 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl p-5 shadow-2xl z-30 animate-in slide-in-from-top-2 duration-200"
+        >
+          <div className="flex items-center justify-between mb-4">
+            <h4 className="font-bold flex items-center gap-2 text-slate-900 dark:text-slate-100 text-sm">
+              <div className="w-7 h-7 rounded-lg bg-blue-100 dark:bg-blue-900/40 flex items-center justify-center text-blue-600">
+                <Icon name="Lightbulb" size={16} />
+              </div>
+              Quick Tips
+            </h4>
+            <button onClick={() => setShowQuickTips(false)} className="text-slate-400 hover:text-slate-600">
+              <Icon name="X" size={16} />
+            </button>
+          </div>
+          <ul className="text-sm space-y-3">
+            <li className="flex gap-2">
+              <span className="text-blue-600 font-bold">•</span>
+              <p className="text-slate-700 dark:text-slate-300">Try saying <span className="text-slate-900 dark:text-slate-100 font-medium italic">"Make the walls sage green"</span></p>
+            </li>
+            <li className="flex gap-2">
+              <span className="text-blue-600 font-bold">•</span>
+              <p className="text-slate-700 dark:text-slate-300">Ask <span className="text-slate-900 dark:text-slate-100 font-medium italic">"What furniture goes with {currentStyle}?"</span></p>
+            </li>
+            <li className="flex gap-2">
+              <span className="text-blue-600 font-bold">•</span>
+              <p className="text-slate-700 dark:text-slate-300">Use the slider to compare original vs AI designs.</p>
+            </li>
+          </ul>
+        </div>
+      )}
 
       {/* Messages */}
       <div 

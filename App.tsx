@@ -478,29 +478,6 @@ const App: React.FC = () => {
                 onClearChat={resetChat}
                 currentStyle={selectedStyle}
               />
-              
-              <div className="p-6 bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm">
-                <h4 className="font-bold flex items-center gap-2 mb-4 text-slate-900 dark:text-slate-100">
-                  <div className="w-8 h-8 rounded-lg bg-blue-100 dark:bg-blue-900/40 flex items-center justify-center text-blue-600" aria-hidden="true">
-                    <Icon name="Lightbulb" size={18} />
-                  </div>
-                  Quick Tips
-                </h4>
-                <ul className="text-sm space-y-3">
-                  <li className="flex gap-2">
-                    <span className="text-blue-600 font-bold" aria-hidden="true">•</span>
-                    <p className="text-slate-800 dark:text-slate-400">Try saying <span className="text-slate-900 dark:text-slate-200 font-medium italic">"Make the walls sage green"</span></p>
-                  </li>
-                  <li className="flex gap-2">
-                    <span className="text-blue-600 font-bold" aria-hidden="true">•</span>
-                    <p className="text-slate-800 dark:text-slate-400">Ask <span className="text-slate-900 dark:text-slate-200 font-medium italic">"What furniture goes with {selectedStyle}?"</span></p>
-                  </li>
-                  <li className="flex gap-2">
-                    <span className="text-blue-600 font-bold" aria-hidden="true">•</span>
-                    <p className="text-slate-800 dark:text-slate-400">Use the slider to compare original vs AI designs.</p>
-                  </li>
-                </ul>
-              </div>
             </div>
           </div>
         )}

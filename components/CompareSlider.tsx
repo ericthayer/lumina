@@ -11,6 +11,7 @@ interface CompareSliderProps {
 const CompareSlider: React.FC<CompareSliderProps> = ({ before, after }) => {
   const [sliderPos, setSliderPos] = useState(50);
   const [orientation, setOrientation] = useState<'horizontal' | 'vertical'>('horizontal');
+  const [isSwitching, setIsSwitching] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
   const isDragging = useRef(false);
 
@@ -43,14 +44,24 @@ const CompareSlider: React.FC<CompareSliderProps> = ({ before, after }) => {
   }, []);
 
   const toggleOrientation = () => {
+    // Suppress transitions during the jump
+    setIsSwitching(true);
     setOrientation(prev => prev === 'horizontal' ? 'vertical' : 'horizontal');
-    setSliderPos(50); // Reset position for better UX when switching
+    setSliderPos(50);
+    
+    // Briefly wait before re-enabling transitions for normal use
+    setTimeout(() => {
+      setIsSwitching(false);
+    }, 50);
   };
+
+  // Helper to determine if we should transition
+  const transitionStyle = (isDragging.current || isSwitching) ? 'none' : 'all 0.5s ease-out';
 
   return (
     <div 
       ref={containerRef}
-      className={`relative w-full aspect-video rounded-2xl overflow-hidden select-none shadow-2xl group transition-all duration-300 ${
+      className={`relative w-full aspect-video rounded-2xl overflow-hidden select-none shadow-2xl group transition-colors duration-300 ${
         orientation === 'horizontal' ? 'cursor-ew-resize' : 'cursor-ns-resize'
       }`}
       onMouseMove={handleMove}
@@ -71,7 +82,7 @@ const CompareSlider: React.FC<CompareSliderProps> = ({ before, after }) => {
         style={{ 
           width: orientation === 'horizontal' ? `${sliderPos}%` : '100%',
           height: orientation === 'vertical' ? `${sliderPos}%` : '100%',
-          transition: isDragging.current ? 'none' : 'all 0.5s ease-out'
+          transition: transitionStyle
         }}
       >
         <img 
@@ -103,7 +114,7 @@ const CompareSlider: React.FC<CompareSliderProps> = ({ before, after }) => {
         style={{ 
           left: orientation === 'horizontal' ? `${sliderPos}%` : '0',
           top: orientation === 'vertical' ? `${sliderPos}%` : '0',
-          transition: isDragging.current ? 'none' : 'all 0.5s ease-out'
+          transition: transitionStyle
         }}
       >
         <div className={`absolute bg-white dark:bg-slate-900 rounded-full shadow-lg flex items-center justify-center border-2 border-slate-200 dark:border-slate-700 hover:scale-110 active:scale-90 transition-transform cursor-pointer ${

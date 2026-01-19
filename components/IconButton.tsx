@@ -35,10 +35,12 @@ const IconButton: React.FC<IconButtonProps> = ({
     >
       <Icon name={name} size={size} />
       
-      {/* Tooltip */}
-      <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2 py-1 bg-slate-900 text-white text-[10px] font-bold uppercase tracking-widest rounded opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none whitespace-nowrap border border-white/10">
-        {label}
-      </div>
+      {/* Tooltip - Updated trigger to hover: instead of group-hover: */}
+      {label && (
+        <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2 py-1 bg-slate-900 text-white text-[10px] font-bold uppercase tracking-widest rounded opacity-0 group-hover:opacity-0 hover:opacity-100 transition-opacity pointer-events-none whitespace-nowrap border border-white/10 z-[60]">
+          {label}
+        </div>
+      )}
     </button>
   );
 };

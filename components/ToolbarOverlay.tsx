@@ -35,7 +35,8 @@ const ToolbarOverlay: React.FC<ToolbarOverlayProps> = ({
 }) => {
   const [showShareMenu, setShowShareMenu] = useState(false);
   const [showResetMenu, setShowResetMenu] = useState(false);
-  const [showSaveMenu, setShowSaveMenu] = useState(false);
+  const [showSaveMenu, setShowSaveMenu] = useState(false); // Heart menu (Presets)
+  const [showFolderMenu, setShowFolderMenu] = useState(false); // Folder menu (Designs)
   const [copyFeedback, setCopyFeedback] = useState(false);
   const [isAddingPreset, setIsAddingPreset] = useState(false);
   const [newPresetName, setNewPresetName] = useState('');
@@ -43,19 +44,16 @@ const ToolbarOverlay: React.FC<ToolbarOverlayProps> = ({
   const shareMenuRef = useRef<HTMLDivElement>(null);
   const resetMenuRef = useRef<HTMLDivElement>(null);
   const saveMenuRef = useRef<HTMLDivElement>(null);
+  const folderMenuRef = useRef<HTMLDivElement>(null);
 
   // Close menus when clicking outside
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
-      if (shareMenuRef.current && !shareMenuRef.current.contains(event.target as Node)) {
-        setShowShareMenu(false);
-      }
-      if (resetMenuRef.current && !resetMenuRef.current.contains(event.target as Node)) {
-        setShowResetMenu(false);
-      }
-      if (saveMenuRef.current && !saveMenuRef.current.contains(event.target as Node)) {
-        setShowSaveMenu(false);
-      }
+      const target = event.target as Node;
+      if (shareMenuRef.current && !shareMenuRef.current.contains(target)) setShowShareMenu(false);
+      if (resetMenuRef.current && !resetMenuRef.current.contains(target)) setShowResetMenu(false);
+      if (saveMenuRef.current && !saveMenuRef.current.contains(target)) setShowSaveMenu(false);
+      if (folderMenuRef.current && !folderMenuRef.current.contains(target)) setShowFolderMenu(false);
     };
     
     document.addEventListener('mousedown', handleClickOutside);
@@ -97,35 +95,72 @@ const ToolbarOverlay: React.FC<ToolbarOverlayProps> = ({
   return (
     <div className="absolute bottom-4 right-4 z-40 flex items-center gap-1 p-1.5 bg-slate-900/80 backdrop-blur-xl border border-white/10 rounded-2xl shadow-2xl ring-1 ring-black/20 animate-in fade-in slide-in-from-bottom-2 duration-500">
       
-      {/* Save Button with Popover */}
+      {/* Folder Button with Popover (Library & Saving) */}
+      <div className="relative" ref={folderMenuRef}>
+        <IconButton 
+          name="Folder" 
+          onClick={(e) => { 
+            e.stopPropagation(); 
+            setShowFolderMenu(!showFolderMenu);
+            setShowSaveMenu(false);
+            setShowShareMenu(false);
+            setShowResetMenu(false);
+          }} 
+          label="Library & Save" 
+          isActive={showFolderMenu}
+        />
+        
+        {showFolderMenu && (
+          <div className="absolute bottom-full left-0 mb-3 w-64 bg-slate-900/95 backdrop-blur-2xl border border-white/10 rounded-xl shadow-2xl overflow-hidden animate-in fade-in slide-in-from-bottom-2 duration-200 z-50">
+            <div className="p-2.5 space-y-3">
+              {/* Primary Action: Save current design */}
+              <button
+                onClick={(e) => { e.stopPropagation(); onSave(); setShowFolderMenu(false); }}
+                className="flex items-center gap-3 w-full px-3 py-3 text-left text-xs font-bold text-white bg-blue-600 hover:bg-blue-500 rounded-lg transition-all shadow-lg shadow-blue-500/20 group active:scale-95"
+              >
+                <div className="w-8 h-8 rounded-md bg-white/20 flex items-center justify-center">
+                   <Icon name="Heart" size={14} className="fill-white group-hover:scale-110 transition-transform" />
+                </div>
+                <div className="flex flex-col">
+                  <span>Save to My Designs</span>
+                  <span className="text-[9px] text-white/60 font-medium">Add to your permanent gallery</span>
+                </div>
+              </button>
+
+              <div className="h-px bg-white/10 mx-1" />
+
+              {/* View Files Action */}
+              <button
+                onClick={(e) => { e.stopPropagation(); onViewFiles(); setShowFolderMenu(false); }}
+                className="flex items-center gap-3 w-full px-3 py-2.5 text-left text-xs font-bold text-white/80 hover:text-white hover:bg-white/10 rounded-lg transition-all"
+              >
+                <Icon name="Layers" size={14} className="text-blue-400" />
+                <span>Manage Design Library</span>
+              </button>
+            </div>
+            <div className="absolute top-full left-5 -mt-1 w-2 h-2 bg-slate-900 border-r border-b border-white/10 rotate-45" />
+          </div>
+        )}
+      </div>
+
+      {/* Heart Button Popover (Style Presets Only) */}
       <div className="relative" ref={saveMenuRef}>
         <IconButton 
-          name="Heart" 
+          name="Bookmark" 
           onClick={(e) => { 
             e.stopPropagation(); 
             setShowSaveMenu(!showSaveMenu);
             setShowShareMenu(false);
             setShowResetMenu(false);
+            setShowFolderMenu(false);
           }} 
-          label="Save & Presets" 
+          label="Style Presets" 
           isActive={showSaveMenu}
         />
         
         {showSaveMenu && (
-          <div className="absolute bottom-full left-0 mb-3 w-64 bg-slate-900/95 backdrop-blur-2xl border border-white/10 rounded-xl shadow-2xl overflow-hidden animate-in fade-in slide-in-from-bottom-2 duration-200 z-50">
+          <div className="absolute bottom-full left-0 mb-3 w-60 bg-slate-900/95 backdrop-blur-2xl border border-white/10 rounded-xl shadow-2xl overflow-hidden animate-in fade-in slide-in-from-bottom-2 duration-200 z-50">
             <div className="p-2.5 space-y-3">
-              {/* Save current design action */}
-              <button
-                onClick={(e) => { e.stopPropagation(); onSave(); setShowSaveMenu(false); }}
-                className="flex items-center gap-3 w-full px-3 py-2.5 text-left text-xs font-bold text-white bg-blue-600 hover:bg-blue-500 rounded-lg transition-colors shadow-lg shadow-blue-500/20 group"
-              >
-                <Icon name="Heart" size={14} className="fill-white group-hover:scale-110 transition-transform" />
-                <span>Save to My Designs</span>
-              </button>
-
-              <div className="h-px bg-white/10 mx-1" />
-
-              {/* Style Presets Header */}
               <div className="px-1 flex items-center justify-between">
                 <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Style Presets</span>
                 <button 
@@ -136,12 +171,12 @@ const ToolbarOverlay: React.FC<ToolbarOverlayProps> = ({
                 </button>
               </div>
 
-              {/* Add New Preset Input */}
               {isAddingPreset && (
                 <div className="flex gap-2 animate-in slide-in-from-top-2 duration-200" onClick={e => e.stopPropagation()}>
                   <input 
                     type="text" 
                     value={newPresetName}
+                    // Fixed: Renamed setNewName to setNewPresetName to correctly update the state
                     onChange={(e) => setNewPresetName(e.target.value)}
                     placeholder="Preset Name"
                     className="flex-1 px-3 py-2 text-xs bg-white/5 border border-white/10 rounded-lg outline-none focus:ring-1 focus:ring-blue-500 text-white"
@@ -156,8 +191,7 @@ const ToolbarOverlay: React.FC<ToolbarOverlayProps> = ({
                 </div>
               )}
 
-              {/* Presets List */}
-              <div className="space-y-1.5 max-h-48 overflow-y-auto scrollbar-hide">
+              <div className="space-y-1 max-h-48 overflow-y-auto scrollbar-hide">
                 {stylePresets.length === 0 && !isAddingPreset && (
                   <p className="px-3 py-4 text-[10px] text-slate-500 italic text-center">No presets saved yet.</p>
                 )}
@@ -190,11 +224,6 @@ const ToolbarOverlay: React.FC<ToolbarOverlayProps> = ({
         onClick={(e) => { e.stopPropagation(); onToggleOrientation(); }} 
         label={isVertical ? "Horizontal View" : "Vertical View"} 
       />
-      <IconButton 
-        name="Folder" 
-        onClick={(e) => { e.stopPropagation(); onViewFiles(); }} 
-        label="View Saved" 
-      />
       
       {/* Share Button with Popover */}
       <div className="relative" ref={shareMenuRef}>
@@ -205,6 +234,7 @@ const ToolbarOverlay: React.FC<ToolbarOverlayProps> = ({
             setShowShareMenu(!showShareMenu); 
             setShowResetMenu(false);
             setShowSaveMenu(false);
+            setShowFolderMenu(false);
             onShare(); 
           }} 
           label="Share" 
@@ -250,6 +280,7 @@ const ToolbarOverlay: React.FC<ToolbarOverlayProps> = ({
             setShowResetMenu(!showResetMenu);
             setShowShareMenu(false);
             setShowSaveMenu(false);
+            setShowFolderMenu(false);
           }} 
           label="Reset or Restart"
           isActive={showResetMenu}

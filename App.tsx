@@ -1,5 +1,5 @@
 
-import React, { useState, useCallback, useEffect } from 'react';
+import React, { useState, useCallback, useEffect, useRef } from 'react';
 import Icon from './components/Icon';
 import ThemeToggle from './components/ThemeToggle';
 import CompareSlider from './components/CompareSlider';
@@ -16,6 +16,7 @@ const App: React.FC = () => {
   const [isProcessing, setIsProcessing] = useState(false);
   const [chatMessages, setChatMessages] = useState<ChatMessage[]>([]);
   const [isChatTyping, setIsChatTyping] = useState(false);
+  const carouselRef = useRef<HTMLDivElement>(null);
 
   const currentStyleData = DESIGN_STYLES.find(s => s.id === selectedStyle) || DESIGN_STYLES[0];
 
@@ -27,6 +28,14 @@ const App: React.FC = () => {
       timestamp: Date.now()
     }]);
   }, []);
+
+  // Auto-scroll carousel when style changes
+  useEffect(() => {
+    const activeBtn = document.getElementById(`style-btn-${selectedStyle.replace(/\s+/g, '-')}`);
+    if (activeBtn && carouselRef.current) {
+      activeBtn.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+    }
+  }, [selectedStyle]);
 
   const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -211,21 +220,45 @@ const App: React.FC = () => {
                     <StyleInfoCard style={currentStyleData} />
                   </div>
 
-                  <div className="flex gap-4 overflow-x-auto pb-4 scrollbar-hide snap-x">
+                  <div 
+                    ref={carouselRef}
+                    className="flex gap-4 overflow-x-auto pb-4 scroll-smooth snap-x scrollbar-hide"
+                    style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
+                  >
                     {DESIGN_STYLES.map((style) => (
                       <button
                         key={style.id}
+                        id={`style-btn-${style.id.replace(/\s+/g, '-')}`}
                         onClick={() => handleReimagine(style.id)}
                         disabled={isProcessing}
-                        className={`flex-shrink-0 w-36 snap-start group outline-none ${isProcessing ? 'opacity-50 cursor-not-allowed' : ''}`}
+                        className={`flex-shrink-0 w-36 snap-start group outline-none transition-all duration-300 ${
+                          selectedStyle === style.id ? 'scale-105' : 'scale-100 hover:scale-[1.02]'
+                        } ${isProcessing ? 'opacity-50 cursor-not-allowed' : ''}`}
                       >
-                        <div className={`relative aspect-square rounded-2xl overflow-hidden mb-2 border-2 transition-all ${
-                          selectedStyle === style.id ? 'border-blue-500 ring-4 ring-blue-500/20' : 'border-transparent group-hover:border-slate-300'
+                        <div className={`relative aspect-square rounded-2xl overflow-hidden mb-2 border-2 transition-all duration-500 ${
+                          selectedStyle === style.id 
+                            ? 'border-blue-500 ring-4 ring-blue-500/20 shadow-lg shadow-blue-500/20' 
+                            : 'border-transparent group-hover:border-slate-300'
                         }`}>
-                          <img src={style.image} alt={style.label} className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" />
-                          <div className="absolute inset-0 bg-black/20 group-hover:bg-black/0 transition-colors" />
+                          <img 
+                            src={style.image} 
+                            alt={style.label} 
+                            className={`w-full h-full object-cover transition-transform duration-700 ${
+                              selectedStyle === style.id ? 'scale-110' : 'group-hover:scale-110'
+                            }`} 
+                          />
+                          {selectedStyle === style.id && (
+                            <div className="absolute top-2 right-2 bg-blue-600 text-white p-1 rounded-full shadow-md animate-in fade-in zoom-in duration-300 z-10">
+                              <Icon name="Check" size={12} />
+                            </div>
+                          )}
+                          <div className={`absolute inset-0 transition-colors duration-500 ${
+                            selectedStyle === style.id ? 'bg-black/0' : 'bg-black/20 group-hover:bg-black/0'
+                          }`} />
                         </div>
-                        <span className={`text-xs font-bold block transition-colors ${selectedStyle === style.id ? 'text-blue-600' : 'text-slate-500'}`}>
+                        <span className={`text-xs font-bold block text-center transition-colors duration-300 ${
+                          selectedStyle === style.id ? 'text-blue-600' : 'text-slate-500'
+                        }`}>
                           {style.label}
                         </span>
                       </button>

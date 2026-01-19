@@ -1,7 +1,7 @@
 
 import React, { useState, useCallback, useEffect, useRef } from 'react';
 import Icon from './components/Icon';
-import ThemeToggle from './components/ThemeToggle';
+import AppHeader from './components/AppHeader';
 import CompareSlider from './components/CompareSlider';
 import ChatInterface from './components/ChatInterface';
 import StyleInfoCard from './components/StyleInfoCard';
@@ -27,6 +27,12 @@ const App: React.FC = () => {
       timestamp: Date.now()
     }]);
   }, []);
+
+  const resetWorkspace = useCallback(() => {
+    setOriginalImage(null);
+    setGeneratedImage(null);
+    resetChat();
+  }, [resetChat]);
 
   useEffect(() => {
     resetChat();
@@ -114,19 +120,7 @@ const App: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 transition-colors">
-      <header className="sticky top-0 z-50 bg-white/95 dark:bg-slate-900/95 backdrop-blur-lg border-b border-slate-200 dark:border-slate-800 shadow-sm">
-        <div className="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-blue-600 rounded-xl flex items-center justify-center text-white shadow-lg shadow-blue-500/30">
-              <Icon name="Sparkles" />
-            </div>
-            <h1 className="text-xl font-extrabold tracking-tight text-slate-900 dark:text-white">Lumina AI</h1>
-          </div>
-          <div className="flex items-center gap-4">
-            <ThemeToggle />
-          </div>
-        </div>
-      </header>
+      <AppHeader onReset={resetWorkspace} isResetVisible={!!originalImage} />
 
       <main className="max-w-7xl mx-auto px-4 py-8 grid grid-cols-1 lg:grid-cols-12 gap-8">
         <div className="lg:col-span-8 space-y-8">
@@ -177,15 +171,7 @@ const App: React.FC = () => {
             <div className="space-y-8 animate-fade-in">
               <div className="flex items-center justify-between bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
                 <div className="flex items-center gap-4">
-                  <button 
-                    onClick={() => { setOriginalImage(null); setGeneratedImage(null); }}
-                    className="flex items-center gap-2 px-4 py-2 text-sm font-bold text-slate-900 dark:text-slate-100 hover:text-red-600 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl transition-all shadow-sm active:scale-95"
-                    aria-label="Reset workspace and upload a new photo"
-                  >
-                    <Icon name="ArrowLeft" size={16} />
-                    Reset
-                  </button>
-                  <h2 className="text-lg font-bold text-slate-900 dark:text-white">Workspace</h2>
+                  <h2 className="text-lg font-bold text-slate-900 dark:text-white">Canvas Area</h2>
                 </div>
                 {isProcessing && (
                   <div className="flex items-center gap-2 text-blue-600 font-bold text-sm animate-pulse" role="status" aria-live="polite">
@@ -284,7 +270,7 @@ const App: React.FC = () => {
         </div>
 
         <div className="lg:col-span-4 space-y-6">
-          <div className="sticky top-24 space-y-6">
+          <div className="sticky top-20 space-y-6">
             <ChatInterface 
               messages={chatMessages} 
               onSendMessage={handleChatMessage} 

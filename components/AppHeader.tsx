@@ -7,9 +7,11 @@ import Breadcrumbs from './Breadcrumbs';
 interface AppHeaderProps {
   onReset: () => void;
   isResetVisible: boolean;
+  onToggleAgent: () => void;
+  isAgentActive: boolean;
 }
 
-const AppHeader: React.FC<AppHeaderProps> = ({ onReset, isResetVisible }) => {
+const AppHeader: React.FC<AppHeaderProps> = ({ onReset, isResetVisible, onToggleAgent, isAgentActive }) => {
   return (
     <header className="sticky top-0 z-50 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 h-14">
       <div className="max-w-full h-full px-4 flex items-center justify-between">
@@ -53,9 +55,28 @@ const AppHeader: React.FC<AppHeaderProps> = ({ onReset, isResetVisible }) => {
               <Icon name="CircleHelp" size={18} />
             </button>
             <ThemeToggle />
-            <button className="p-2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition-colors" aria-label="Terminal">
-              <Icon name="Terminal" size={18} />
-            </button>
+            
+            {/* Toggle Agent Panel Button */}
+            <div className="relative group/tooltip">
+              <button 
+                onClick={onToggleAgent}
+                className={`p-2 rounded-lg transition-all duration-200 active:scale-90 ${
+                  isAgentActive 
+                    ? 'bg-blue-600/10 text-blue-600 dark:text-blue-400 border border-blue-600/20' 
+                    : 'text-slate-400 hover:text-slate-600 dark:hover:text-slate-200'
+                }`} 
+                aria-label="Toggle Agent Panel"
+                aria-expanded={isAgentActive}
+                title="View Agent"
+              >
+                <Icon name="Terminal" size={18} />
+              </button>
+              {/* Tooltip */}
+              <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2 py-1 bg-slate-900 text-white text-[10px] font-bold uppercase tracking-widest rounded opacity-0 group-hover/tooltip:opacity-100 transition-opacity pointer-events-none whitespace-nowrap z-[100] shadow-xl border border-white/10">
+                View Agent
+              </div>
+            </div>
+
             <div className="w-8 h-8 rounded-full bg-slate-200 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 flex items-center justify-center overflow-hidden cursor-pointer hover:ring-2 hover:ring-blue-500 transition-all">
               <Icon name="User" size={18} className="text-slate-400" />
             </div>

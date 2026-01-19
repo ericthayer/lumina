@@ -27,6 +27,7 @@ const App: React.FC = () => {
   const [chatMessages, setChatMessages] = useState<ChatMessage[]>([]);
   const [isChatTyping, setIsChatTyping] = useState(false);
   const [isSavedDesignsModalOpen, setIsSavedDesignsModalOpen] = useState(false);
+  const [isAgentPanelVisible, setIsAgentPanelVisible] = useState(true);
   
   // Persistence state
   const [savedDesigns, setSavedDesigns] = useState<SavedDesign[]>([]);
@@ -44,6 +45,9 @@ const App: React.FC = () => {
       
       const presets = localStorage.getItem('lumina_style_presets');
       if (presets) setStylePresets(JSON.parse(presets));
+      
+      const panelVisible = localStorage.getItem('lumina_panel_visible');
+      if (panelVisible !== null) setIsAgentPanelVisible(panelVisible === 'true');
     } catch (e) {
       console.warn("Failed to load from local storage:", e);
     }
@@ -67,6 +71,10 @@ const App: React.FC = () => {
       console.error("Failed to save presets to local storage:", e);
     }
   }, [stylePresets]);
+
+  useEffect(() => {
+    localStorage.setItem('lumina_panel_visible', String(isAgentPanelVisible));
+  }, [isAgentPanelVisible]);
 
   const resetChat = useCallback(() => {
     setChatMessages([{
@@ -279,10 +287,15 @@ const App: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 transition-colors">
-      <AppHeader onReset={resetWorkspace} isResetVisible={!!originalImage} />
+      <AppHeader 
+        onReset={resetWorkspace} 
+        isResetVisible={!!originalImage} 
+        onToggleAgent={() => setIsAgentPanelVisible(prev => !prev)}
+        isAgentActive={isAgentPanelVisible}
+      />
 
       <main className="max-w-7xl mx-auto px-4 py-8 grid grid-cols-1 lg:grid-cols-12 gap-8">
-        <div className="lg:col-span-8 space-y-6">
+        <div className={`${isAgentPanelVisible ? 'lg:col-span-8' : 'lg:col-span-12'} space-y-6 transition-all duration-300`}>
           {!originalImage ? (
             <div className="space-y-8 animate-fade-in">
               <div className="group relative flex flex-col items-center justify-center h-[450px] border-2 border-dashed border-slate-300 dark:border-slate-700 rounded-3xl bg-white dark:bg-slate-900 hover:border-blue-500 transition-all overflow-hidden shadow-sm">
@@ -455,40 +468,42 @@ const App: React.FC = () => {
           )}
         </div>
 
-        <div className="lg:col-span-4 space-y-6">
-          <div className="sticky top-20 space-y-6">
-            <ChatInterface 
-              messages={chatMessages} 
-              onSendMessage={handleChatMessage} 
-              isTyping={isChatTyping} 
-              onClearChat={resetChat}
-              currentStyle={selectedStyle}
-            />
-            
-            <div className="p-6 bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm">
-              <h4 className="font-bold flex items-center gap-2 mb-4 text-slate-900 dark:text-slate-100">
-                <div className="w-8 h-8 rounded-lg bg-blue-100 dark:bg-blue-900/40 flex items-center justify-center text-blue-600" aria-hidden="true">
-                  <Icon name="Lightbulb" size={18} />
-                </div>
-                Quick Tips
-              </h4>
-              <ul className="text-sm space-y-3">
-                <li className="flex gap-2">
-                  <span className="text-blue-600 font-bold" aria-hidden="true">•</span>
-                  <p className="text-slate-800 dark:text-slate-400">Try saying <span className="text-slate-900 dark:text-slate-200 font-medium italic">"Make the walls sage green"</span></p>
-                </li>
-                <li className="flex gap-2">
-                  <span className="text-blue-600 font-bold" aria-hidden="true">•</span>
-                  <p className="text-slate-800 dark:text-slate-400">Ask <span className="text-slate-900 dark:text-slate-200 font-medium italic">"What furniture goes with {selectedStyle}?"</span></p>
-                </li>
-                <li className="flex gap-2">
-                  <span className="text-blue-600 font-bold" aria-hidden="true">•</span>
-                  <p className="text-slate-800 dark:text-slate-400">Use the slider to compare original vs AI designs.</p>
-                </li>
-              </ul>
+        {isAgentPanelVisible && (
+          <div className="lg:col-span-4 space-y-6 animate-in slide-in-from-right duration-300">
+            <div className="sticky top-20 space-y-6">
+              <ChatInterface 
+                messages={chatMessages} 
+                onSendMessage={handleChatMessage} 
+                isTyping={isChatTyping} 
+                onClearChat={resetChat}
+                currentStyle={selectedStyle}
+              />
+              
+              <div className="p-6 bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm">
+                <h4 className="font-bold flex items-center gap-2 mb-4 text-slate-900 dark:text-slate-100">
+                  <div className="w-8 h-8 rounded-lg bg-blue-100 dark:bg-blue-900/40 flex items-center justify-center text-blue-600" aria-hidden="true">
+                    <Icon name="Lightbulb" size={18} />
+                  </div>
+                  Quick Tips
+                </h4>
+                <ul className="text-sm space-y-3">
+                  <li className="flex gap-2">
+                    <span className="text-blue-600 font-bold" aria-hidden="true">•</span>
+                    <p className="text-slate-800 dark:text-slate-400">Try saying <span className="text-slate-900 dark:text-slate-200 font-medium italic">"Make the walls sage green"</span></p>
+                  </li>
+                  <li className="flex gap-2">
+                    <span className="text-blue-600 font-bold" aria-hidden="true">•</span>
+                    <p className="text-slate-800 dark:text-slate-400">Ask <span className="text-slate-900 dark:text-slate-200 font-medium italic">"What furniture goes with {selectedStyle}?"</span></p>
+                  </li>
+                  <li className="flex gap-2">
+                    <span className="text-blue-600 font-bold" aria-hidden="true">•</span>
+                    <p className="text-slate-800 dark:text-slate-400">Use the slider to compare original vs AI designs.</p>
+                  </li>
+                </ul>
+              </div>
             </div>
           </div>
-        </div>
+        )}
       </main>
 
       {/* Modals */}

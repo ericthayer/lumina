@@ -6,9 +6,11 @@ import ToolbarOverlay from './ToolbarOverlay';
 interface CompareSliderProps {
   before: string;
   after: string;
+  onResetStyle: () => void;
+  onResetAll: () => void;
 }
 
-const CompareSlider: React.FC<CompareSliderProps> = ({ before, after }) => {
+const CompareSlider: React.FC<CompareSliderProps> = ({ before, after, onResetStyle, onResetAll }) => {
   const [sliderPos, setSliderPos] = useState(50);
   const [orientation, setOrientation] = useState<'horizontal' | 'vertical'>('horizontal');
   const [isSwitching, setIsSwitching] = useState(false);
@@ -151,7 +153,8 @@ const CompareSlider: React.FC<CompareSliderProps> = ({ before, after }) => {
         onToggleOrientation={toggleOrientation}
         onViewFiles={() => console.log('View files triggered')}
         onShare={() => console.log('Share menu opened')}
-        onReset={() => console.log('Reset triggered')}
+        onResetStyle={onResetStyle}
+        onResetAll={onResetAll}
         isVertical={orientation === 'vertical'}
         afterImage={after}
       />

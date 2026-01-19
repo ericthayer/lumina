@@ -8,9 +8,10 @@ interface ToolbarOverlayProps {
   onToggleOrientation: () => void;
   onViewFiles: () => void;
   onShare: () => void;
-  onReset: () => void;
+  onResetStyle: () => void;
+  onResetAll: () => void;
   isVertical: boolean;
-  afterImage?: string; // Passed to handle download internally or via callback
+  afterImage?: string; 
 }
 
 const ToolbarOverlay: React.FC<ToolbarOverlayProps> = ({
@@ -18,26 +19,32 @@ const ToolbarOverlay: React.FC<ToolbarOverlayProps> = ({
   onToggleOrientation,
   onViewFiles,
   onShare,
-  onReset,
+  onResetStyle,
+  onResetAll,
   isVertical,
   afterImage
 }) => {
   const [showShareMenu, setShowShareMenu] = useState(false);
+  const [showResetMenu, setShowResetMenu] = useState(false);
   const [copyFeedback, setCopyFeedback] = useState(false);
-  const menuRef = useRef<HTMLDivElement>(null);
+  
+  const shareMenuRef = useRef<HTMLDivElement>(null);
+  const resetMenuRef = useRef<HTMLDivElement>(null);
 
-  // Close menu when clicking outside
+  // Close menus when clicking outside
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
-      if (menuRef.current && !menuRef.current.contains(event.target as Node)) {
+      if (shareMenuRef.current && !shareMenuRef.current.contains(event.target as Node)) {
         setShowShareMenu(false);
       }
+      if (resetMenuRef.current && !resetMenuRef.current.contains(event.target as Node)) {
+        setShowResetMenu(false);
+      }
     };
-    if (showShareMenu) {
-      document.addEventListener('mousedown', handleClickOutside);
-    }
+    
+    document.addEventListener('mousedown', handleClickOutside);
     return () => document.removeEventListener('mousedown', handleClickOutside);
-  }, [showShareMenu]);
+  }, []);
 
   const handleCopyLink = (e: React.MouseEvent) => {
     e.stopPropagation();
@@ -81,13 +88,14 @@ const ToolbarOverlay: React.FC<ToolbarOverlayProps> = ({
       />
       
       {/* Share Button with Popover */}
-      <div className="relative" ref={menuRef}>
+      <div className="relative" ref={shareMenuRef}>
         <IconButton 
           name="Share2" 
           onClick={(e) => { 
             e.stopPropagation(); 
             setShowShareMenu(!showShareMenu); 
-            onShare(); // Still trigger callback if parent needs tracking
+            setShowResetMenu(false);
+            onShare(); 
           }} 
           label="Share" 
           isActive={showShareMenu}
@@ -116,8 +124,6 @@ const ToolbarOverlay: React.FC<ToolbarOverlayProps> = ({
                 <span>{copyFeedback ? "Link Copied!" : "Copy Link"}</span>
               </button>
             </div>
-            
-            {/* Pointer arrow */}
             <div className="absolute top-full right-5 -mt-1 w-2 h-2 bg-slate-900 border-r border-b border-white/10 rotate-45" />
           </div>
         )}
@@ -125,12 +131,51 @@ const ToolbarOverlay: React.FC<ToolbarOverlayProps> = ({
       
       <div className="w-px h-6 bg-white/10 mx-1" />
       
-      <IconButton 
-        name="RotateCcw" 
-        onClick={(e) => { e.stopPropagation(); onReset(); }} 
-        label="Reset Style"
-        className="text-red-400 hover:text-red-300 hover:bg-red-500/10"
-      />
+      {/* Reset/Restart Button with Popover */}
+      <div className="relative" ref={resetMenuRef}>
+        <IconButton 
+          name="RotateCcw" 
+          onClick={(e) => { 
+            e.stopPropagation(); 
+            setShowResetMenu(!showResetMenu);
+            setShowShareMenu(false);
+          }} 
+          label="Reset or Restart"
+          isActive={showResetMenu}
+          className={showResetMenu ? "bg-red-600 !text-white" : "text-red-400 hover:text-red-300 hover:bg-red-500/10"}
+        />
+
+        {showResetMenu && (
+          <div className="absolute bottom-full right-0 mb-3 w-52 bg-slate-900/95 backdrop-blur-2xl border border-white/10 rounded-xl shadow-2xl overflow-hidden animate-in fade-in slide-in-from-bottom-2 duration-200 z-50">
+            <div className="p-1.5 flex flex-col gap-1">
+              <button
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onResetStyle();
+                  setShowResetMenu(false);
+                }}
+                className="flex items-center gap-3 w-full px-3 py-2 text-left text-xs font-bold text-white/90 hover:bg-white/10 rounded-lg transition-colors group"
+              >
+                <Icon name="Undo2" size={14} className="text-amber-400 group-hover:rotate-[-45deg] transition-transform" />
+                <span>Reset Style Changes</span>
+              </button>
+              
+              <button
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onResetAll();
+                  setShowResetMenu(false);
+                }}
+                className="flex items-center gap-3 w-full px-3 py-2 text-left text-xs font-bold text-red-400 hover:bg-red-500/10 rounded-lg transition-colors group"
+              >
+                <Icon name="Upload" size={14} className="group-hover:-translate-y-0.5 transition-transform" />
+                <span>Re-upload Image</span>
+              </button>
+            </div>
+            <div className="absolute top-full right-5 -mt-1 w-2 h-2 bg-slate-900 border-r border-b border-white/10 rotate-45" />
+          </div>
+        )}
+      </div>
     </div>
   );
 };

@@ -35,6 +35,10 @@ const App: React.FC = () => {
     resetChat();
   }, [resetChat]);
 
+  const resetStyleChange = useCallback(() => {
+    setGeneratedImage(null);
+  }, []);
+
   useEffect(() => {
     resetChat();
   }, [resetChat]);
@@ -198,7 +202,12 @@ const App: React.FC = () => {
             <div className="space-y-6 animate-fade-in">
               <div className="relative rounded-3xl overflow-hidden shadow-2xl bg-slate-200 dark:bg-slate-800 ring-1 ring-slate-200 dark:ring-slate-800 min-h-[400px]">
                 {generatedImage ? (
-                  <CompareSlider before={originalImage} after={generatedImage} />
+                  <CompareSlider 
+                    before={originalImage} 
+                    after={generatedImage} 
+                    onResetStyle={resetStyleChange}
+                    onResetAll={resetWorkspace}
+                  />
                 ) : (
                   <div className="relative aspect-video">
                     <img src={originalImage} alt="Your uploaded room photo" className="w-full h-full object-cover" />
@@ -245,7 +254,6 @@ const App: React.FC = () => {
 
               <div className="space-y-6">
                 <div className="space-y-6">
-                  {/* Repositioned Header & Style Spotlight */}
                   <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-4">
                     <div className="space-y-1">
                       <h3 className="font-bold text-xs uppercase tracking-[0.2em] text-slate-500">Current Palette & Aesthetic</h3>

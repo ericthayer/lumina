@@ -38,29 +38,11 @@ const LibraryDashboard: React.FC<LibraryDashboardProps> = ({
   return (
     <div className="min-h-[calc(100vh-3.5rem)] bg-slate-950 text-slate-100 flex flex-col animate-in fade-in zoom-in-95 duration-300">
       <div className="max-w-7xl mx-auto w-full px-8 py-10 flex-1 flex flex-col gap-8">
-        
+        <h1 className="text-3xl font-medium tracking-tight">Design Library</h1>
         {/* Dashboard Header */}
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
-          <div className="flex items-center gap-4">
-            <h1 className="text-3xl font-medium tracking-tight">Design Library</h1>
-            <div className="flex bg-[#1e1e1e] p-1 rounded-lg border border-slate-800 ml-4">
-              <button 
-                onClick={() => setShowArchived(false)}
-                className={`px-3 py-1 rounded text-[10px] font-bold tracking-widest uppercase transition-all ${!showArchived ? 'bg-blue-600 text-white shadow-lg' : 'text-slate-500 hover:text-slate-300'}`}
-              >
-                Active
-              </button>
-              <button 
-                onClick={() => setShowArchived(true)}
-                className={`px-3 py-1 rounded text-[10px] font-bold tracking-widest uppercase transition-all ${showArchived ? 'bg-amber-600 text-white shadow-lg' : 'text-slate-500 hover:text-slate-300'}`}
-              >
-                Archived
-              </button>
-            </div>
-          </div>
-          
-          <div className="flex items-center gap-4">
-            {/* Search Bar */}
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div className="flex gap-4">
+             {/* Search Bar */}
             <div className="relative group w-full sm:w-80">
               <div className="absolute inset-y-0 left-3 flex items-center pointer-events-none">
                 <Icon name="Search" size={16} className="text-slate-500" />
@@ -76,7 +58,25 @@ const LibraryDashboard: React.FC<LibraryDashboardProps> = ({
                 <Icon name="Filter" size={16} />
               </button>
             </div>
-
+            
+             {/* Toggle Filters */}
+            <div className="flex bg-[#1e1e1e] p-1 rounded-lg border border-slate-800">
+              <button 
+                onClick={() => setShowArchived(false)}
+                className={`px-2 py-1 rounded text-[10px] font-bold tracking-widest uppercase transition-all ${!showArchived ? 'bg-blue-600 text-white shadow-lg' : 'text-slate-500 hover:text-slate-300 pl-1'}`}
+              >
+                Active
+              </button>
+              <button 
+                onClick={() => setShowArchived(true)}
+                className={`px-2 py-1 rounded text-[10px] font-bold tracking-widest uppercase transition-all ${showArchived ? 'bg-amber-600 text-white shadow-lg' : 'text-slate-500 hover:text-slate-300 pr-1'}`}
+              >
+                Archived
+              </button>
+            </div>           
+          </div>
+          
+          <div className="flex items-center gap-4">
             {/* Layout Toggles */}
             <div className="flex items-center bg-[#1e1e1e] p-1 rounded-lg border border-slate-800">
               <button 
@@ -104,7 +104,7 @@ const LibraryDashboard: React.FC<LibraryDashboardProps> = ({
             
             <button 
               onClick={onClose}
-              className="p-2 text-slate-400 hover:text-white"
+              className="hidden p-2 text-slate-400 hover:text-white"
               title="Return to Editor"
             >
               <Icon name="X" size={24} />

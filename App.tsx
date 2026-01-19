@@ -309,6 +309,15 @@ const App: React.FC = () => {
         />
       ) : (
         <main className="max-w-7xl mx-auto px-4 py-8 grid grid-cols-1 lg:grid-cols-12 gap-8 animate-in fade-in duration-500">
+        {/* Dashboard Header */}
+        <div className="hidden flex-col col-span-12 md:flex-row md:items-center justify-between gap-4 py-3">
+          <h1 className="text-3xl font-medium tracking-tight">Design Builder</h1>
+            
+            <div className="flex items-center gap-4">
+
+            
+            </div>
+        </div>
           <div className={`${isAgentPanelVisible ? 'lg:col-span-8' : 'lg:col-span-12'} space-y-6 transition-all duration-300`}>
             {!originalImage ? (
               <div className="space-y-8 animate-fade-in">

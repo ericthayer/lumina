@@ -6,7 +6,7 @@ import { SavedDesign } from '../types';
 interface LibraryDashboardProps {
   designs: SavedDesign[];
   onLoadDesign: (design: SavedDesign) => void;
-  onDeleteDesign: (id: string) => void;
+  onArchiveDesign: (id: string) => void;
   onClose: () => void;
   onNewTransformation: () => void;
 }
@@ -14,21 +14,26 @@ interface LibraryDashboardProps {
 const LibraryDashboard: React.FC<LibraryDashboardProps> = ({
   designs,
   onLoadDesign,
-  onDeleteDesign,
+  onArchiveDesign,
   onClose,
   onNewTransformation
 }) => {
   const [searchQuery, setSearchQuery] = useState('');
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
+  const [showArchived, setShowArchived] = useState(false);
 
   const filteredDesigns = useMemo(() => {
-    if (!searchQuery.trim()) return designs;
+    // First filter by archive status
+    const visibleByStatus = designs.filter(d => showArchived ? d.isArchived : !d.isArchived);
+    
+    if (!searchQuery.trim()) return visibleByStatus;
+    
     const lower = searchQuery.toLowerCase();
-    return designs.filter(d => 
+    return visibleByStatus.filter(d => 
       d.name.toLowerCase().includes(lower) || 
       d.style.toLowerCase().includes(lower)
     );
-  }, [designs, searchQuery]);
+  }, [designs, searchQuery, showArchived]);
 
   return (
     <div className="min-h-[calc(100vh-3.5rem)] bg-slate-950 text-slate-100 flex flex-col animate-in fade-in zoom-in-95 duration-300">
@@ -36,7 +41,23 @@ const LibraryDashboard: React.FC<LibraryDashboardProps> = ({
         
         {/* Dashboard Header */}
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
-          <h1 className="text-3xl font-medium tracking-tight">Projects</h1>
+          <div className="flex items-center gap-4">
+            <h1 className="text-3xl font-medium tracking-tight">Projects</h1>
+            <div className="flex bg-[#1e1e1e] p-1 rounded-lg border border-slate-800 ml-4">
+              <button 
+                onClick={() => setShowArchived(false)}
+                className={`px-3 py-1 rounded text-[10px] font-bold tracking-widest uppercase transition-all ${!showArchived ? 'bg-blue-600 text-white shadow-lg' : 'text-slate-500 hover:text-slate-300'}`}
+              >
+                Active
+              </button>
+              <button 
+                onClick={() => setShowArchived(true)}
+                className={`px-3 py-1 rounded text-[10px] font-bold tracking-widest uppercase transition-all ${showArchived ? 'bg-amber-600 text-white shadow-lg' : 'text-slate-500 hover:text-slate-300'}`}
+              >
+                Archived
+              </button>
+            </div>
+          </div>
           
           <div className="flex items-center gap-4">
             {/* Search Bar */}
@@ -95,22 +116,22 @@ const LibraryDashboard: React.FC<LibraryDashboardProps> = ({
         <div className="flex-1">
           {filteredDesigns.length === 0 ? (
             <div className="h-64 flex flex-col items-center justify-center text-slate-500 border border-dashed border-slate-800 rounded-2xl">
-              <Icon name="FolderOpen" size={40} className="mb-4 opacity-20" />
-              <p>No projects found.</p>
+              <Icon name="FolderArchive" size={40} className="mb-4 opacity-20" />
+              <p>No {showArchived ? 'archived' : 'active'} projects found.</p>
             </div>
           ) : (
             <div className={`grid gap-6 ${viewMode === 'grid' ? 'grid-cols-1 md:grid-cols-2 lg:grid-cols-3' : 'grid-cols-1'}`}>
               {filteredDesigns.sort((a,b) => b.timestamp - a.timestamp).map((design) => (
                 <div 
                   key={design.id} 
-                  onClick={() => onLoadDesign(design)}
-                  className="group relative flex flex-col bg-[#111111] border border-[#222222] rounded-xl overflow-hidden hover:border-slate-600 transition-all cursor-pointer shadow-sm"
+                  onClick={() => !showArchived && onLoadDesign(design)}
+                  className={`group relative flex flex-col bg-[#111111] border border-[#222222] rounded-xl overflow-hidden hover:border-slate-600 transition-all shadow-sm ${showArchived ? 'cursor-default opacity-70' : 'cursor-pointer'}`}
                 >
                   <div className="aspect-[16/10] relative overflow-hidden">
                     <img 
                       src={design.generatedImage} 
                       alt={design.name} 
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 opacity-80 group-hover:opacity-100" 
+                      className={`w-full h-full object-cover transition-transform duration-700 opacity-80 ${!showArchived ? 'group-hover:scale-105 group-hover:opacity-100' : ''}`} 
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
                   </div>
@@ -125,19 +146,23 @@ const LibraryDashboard: React.FC<LibraryDashboardProps> = ({
                           {design.style} | GEMINI
                         </p>
                       </div>
-                      <Icon name="ChevronRight" size={20} className="text-slate-600 group-hover:text-slate-300 transition-all group-hover:translate-x-1" />
+                      {!showArchived && <Icon name="ChevronRight" size={20} className="text-slate-600 group-hover:text-slate-300 transition-all group-hover:translate-x-1" />}
                     </div>
 
                     <div className="flex items-center justify-between pt-4 border-t border-[#222222]">
                       <div className="px-2 py-0.5 rounded bg-[#1a1a1a] text-[10px] font-bold text-slate-400 border border-slate-800 tracking-tighter uppercase">
-                        NANO
+                        GEN AI
                       </div>
-                      <button 
-                        onClick={(e) => { e.stopPropagation(); onDeleteDesign(design.id); }}
-                        className="p-2 text-slate-600 hover:text-red-400 opacity-0 group-hover:opacity-100 transition-all"
-                      >
-                        <Icon name="Trash2" size={16} />
-                      </button>
+                      {!showArchived && (
+                        <button 
+                          onClick={(e) => { e.stopPropagation(); onArchiveDesign(design.id); }}
+                          className="flex items-center gap-2 px-3 py-1.5 text-[10px] font-bold text-slate-500 hover:text-amber-400 opacity-0 group-hover:opacity-100 transition-all uppercase tracking-widest"
+                          title="Archive Project"
+                        >
+                          <Icon name="Archive" size={14} />
+                          Archive
+                        </button>
+                      )}
                     </div>
                   </div>
                 </div>

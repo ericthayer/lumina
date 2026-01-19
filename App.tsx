@@ -263,8 +263,8 @@ const App: React.FC = () => {
     setChatMessages(prev => [...prev, { role: 'model', text: `Loaded ${design.name}.`, timestamp: Date.now() }]);
   };
 
-  const onDeleteDesign = (id: string) => {
-    setSavedDesigns(prev => prev.filter(d => d.id !== id));
+  const handleArchiveDesign = (id: string) => {
+    setSavedDesigns(prev => prev.map(d => d.id === id ? { ...d, isArchived: true } : d));
   };
 
   const handleApplyPreset = async (preset: StylePreset) => {
@@ -301,7 +301,7 @@ const App: React.FC = () => {
         <LibraryDashboard 
           designs={savedDesigns}
           onLoadDesign={onLoadDesign}
-          onDeleteDesign={onDeleteDesign}
+          onArchiveDesign={handleArchiveDesign}
           onClose={() => setView('editor')}
           onNewTransformation={resetWorkspace}
         />

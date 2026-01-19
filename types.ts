@@ -28,6 +28,7 @@ export interface SavedDesign {
   generatedImage: string;
   style: DesignStyle;
   name: string;
+  isArchived?: boolean;
 }
 
 export interface StylePreset {

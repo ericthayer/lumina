@@ -20,7 +20,6 @@ const App: React.FC = () => {
 
   const currentStyleData = DESIGN_STYLES.find(s => s.id === selectedStyle) || DESIGN_STYLES[0];
 
-  // Initialize with welcome message
   useEffect(() => {
     setChatMessages([{
       role: 'model',
@@ -29,7 +28,6 @@ const App: React.FC = () => {
     }]);
   }, []);
 
-  // Auto-scroll carousel when style changes
   useEffect(() => {
     const activeBtn = document.getElementById(`style-btn-${selectedStyle.replace(/\s+/g, '-')}`);
     if (activeBtn && carouselRef.current) {
@@ -112,13 +110,13 @@ const App: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 transition-colors">
-      <header className="sticky top-0 z-50 bg-white/80 dark:bg-slate-900/80 backdrop-blur-lg border-b border-slate-200 dark:border-slate-800">
+      <header className="sticky top-0 z-50 bg-white/95 dark:bg-slate-900/95 backdrop-blur-lg border-b border-slate-200 dark:border-slate-800 shadow-sm">
         <div className="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between">
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-3">
             <div className="w-10 h-10 bg-blue-600 rounded-xl flex items-center justify-center text-white shadow-lg shadow-blue-500/30">
               <Icon name="Sparkles" />
             </div>
-            <h1 className="text-xl font-bold tracking-tight text-slate-900 dark:text-white">Lumina AI</h1>
+            <h1 className="text-xl font-extrabold tracking-tight text-slate-900 dark:text-white">Lumina AI</h1>
           </div>
           <div className="flex items-center gap-4">
             <ThemeToggle />
@@ -129,41 +127,41 @@ const App: React.FC = () => {
       <main className="max-w-7xl mx-auto px-4 py-8 grid grid-cols-1 lg:grid-cols-12 gap-8">
         <div className="lg:col-span-8 space-y-8">
           {!originalImage ? (
-            <div className="space-y-8">
-              <div className="group relative flex flex-col items-center justify-center h-[400px] border-2 border-dashed border-slate-300 dark:border-slate-700 rounded-3xl bg-white dark:bg-slate-900 hover:border-blue-500 transition-all overflow-hidden">
-                <div className="absolute inset-0 bg-gradient-to-b from-transparent to-slate-50/5 dark:to-slate-900/50 opacity-0 group-hover:opacity-100 transition-opacity" />
-                <div className="z-10 text-center space-y-4">
-                  <div className="w-16 h-16 bg-blue-100 dark:bg-blue-900/30 rounded-2xl flex items-center justify-center mx-auto text-blue-600">
-                    <Icon name="UploadCloud" size={32} />
+            <div className="space-y-8 animate-fade-in">
+              <div className="group relative flex flex-col items-center justify-center h-[450px] border-2 border-dashed border-slate-300 dark:border-slate-700 rounded-3xl bg-white dark:bg-slate-900 hover:border-blue-500 transition-all overflow-hidden shadow-sm">
+                <div className="absolute inset-0 bg-gradient-to-b from-transparent to-slate-50/50 dark:to-slate-900/50 opacity-0 group-hover:opacity-100 transition-opacity" />
+                <div className="z-10 text-center space-y-6">
+                  <div className="w-20 h-20 bg-blue-100 dark:bg-blue-900/40 rounded-3xl flex items-center justify-center mx-auto text-blue-600 shadow-inner">
+                    <Icon name="UploadCloud" size={40} />
                   </div>
-                  <div className="px-6">
-                    <h2 className="text-2xl font-bold text-slate-900 dark:text-white">Start Your Makeover</h2>
-                    <p className="text-slate-600 dark:text-slate-400 mt-2">Upload a photo of your current space to begin</p>
+                  <div className="px-6 space-y-2">
+                    <h2 className="text-3xl font-bold text-slate-900 dark:text-white">Start Your Makeover</h2>
+                    <p className="text-slate-600 dark:text-slate-400 max-w-sm mx-auto">Upload a photo of your current space to begin your AI-powered design transformation.</p>
                   </div>
-                  <label className="inline-block px-8 py-3 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-xl cursor-pointer shadow-lg shadow-blue-500/30 transition-all active:scale-95">
+                  <label className="inline-block px-10 py-4 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-2xl cursor-pointer shadow-xl shadow-blue-500/40 transition-all active:scale-95">
                     Select Photo
                     <input type="file" className="hidden" accept="image/*" onChange={handleFileUpload} />
                   </label>
                 </div>
               </div>
 
-              <div className="space-y-4">
-                <div className="flex items-center gap-2 text-slate-500">
+              <div className="space-y-6">
+                <div className="flex items-center gap-4">
                   <div className="h-px flex-1 bg-slate-200 dark:bg-slate-800" />
-                  <span className="text-xs font-bold uppercase tracking-widest">Or try an example</span>
+                  <span className="text-xs font-bold uppercase tracking-widest text-slate-500">Or try an example</span>
                   <div className="h-px flex-1 bg-slate-200 dark:bg-slate-800" />
                 </div>
-                <div className="grid grid-cols-3 gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
                   {DEFAULT_EXAMPLES.map((ex) => (
                     <button
                       key={ex.id}
                       onClick={() => handleSelectExample(ex.url)}
                       disabled={isProcessing}
-                      className="group relative aspect-video rounded-2xl overflow-hidden border-2 border-transparent hover:border-blue-500 transition-all disabled:opacity-50"
+                      className="group relative aspect-video rounded-2xl overflow-hidden border-2 border-transparent hover:border-blue-500 transition-all disabled:opacity-50 shadow-md"
                     >
-                      <img src={ex.url} alt={ex.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
-                      <div className="absolute inset-0 bg-black/40 flex items-end p-3">
-                        <span className="text-xs font-bold text-white">{ex.name}</span>
+                      <img src={ex.url} alt={ex.name} className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" />
+                      <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent flex items-end p-4">
+                        <span className="text-sm font-bold text-white tracking-wide">{ex.name}</span>
                       </div>
                     </button>
                   ))}
@@ -171,12 +169,12 @@ const App: React.FC = () => {
               </div>
             </div>
           ) : (
-            <div className="space-y-6">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-3">
+            <div className="space-y-8 animate-fade-in">
+              <div className="flex items-center justify-between bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+                <div className="flex items-center gap-4">
                   <button 
                     onClick={() => { setOriginalImage(null); setGeneratedImage(null); }}
-                    className="flex items-center gap-2 px-3 py-1.5 text-sm font-medium text-slate-600 dark:text-slate-300 hover:text-red-500 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg transition-colors shadow-sm"
+                    className="flex items-center gap-2 px-4 py-2 text-sm font-bold text-slate-700 dark:text-slate-300 hover:text-red-600 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl transition-all shadow-sm active:scale-95"
                   >
                     <Icon name="ArrowLeft" size={16} />
                     Reset
@@ -184,26 +182,28 @@ const App: React.FC = () => {
                   <h2 className="text-lg font-bold text-slate-900 dark:text-white">Workspace</h2>
                 </div>
                 {isProcessing && (
-                  <div className="flex items-center gap-2 text-blue-600 font-medium text-sm">
+                  <div className="flex items-center gap-2 text-blue-600 font-bold text-sm animate-pulse">
                     <Icon name="Loader2" className="animate-spin" size={16} />
-                    Processing...
+                    AI Working...
                   </div>
                 )}
               </div>
 
               {generatedImage ? (
-                <CompareSlider before={originalImage} after={generatedImage} />
+                <div className="shadow-2xl rounded-3xl overflow-hidden ring-1 ring-slate-200 dark:ring-slate-800">
+                  <CompareSlider before={originalImage} after={generatedImage} />
+                </div>
               ) : (
-                <div className="relative aspect-video rounded-3xl overflow-hidden shadow-2xl bg-slate-200 dark:bg-slate-800">
+                <div className="relative aspect-video rounded-3xl overflow-hidden shadow-2xl bg-slate-200 dark:bg-slate-800 ring-1 ring-slate-200 dark:ring-slate-800">
                   <img src={originalImage} alt="Original" className="w-full h-full object-cover" />
                   {!isProcessing && (
-                    <div className="absolute inset-0 flex items-center justify-center bg-black/40 backdrop-blur-sm">
-                      <div className="text-center text-white space-y-4 max-w-sm px-6">
-                        <h3 className="text-xl font-bold">Ready to Reimagine?</h3>
-                        <p className="text-slate-200">Select a style below to see how your room could look with a complete AI makeover.</p>
+                    <div className="absolute inset-0 flex items-center justify-center bg-slate-900/40 backdrop-blur-[2px]">
+                      <div className="text-center text-white space-y-4 max-w-sm px-8 py-10 bg-slate-900/60 rounded-3xl border border-white/20 shadow-2xl">
+                        <h3 className="text-2xl font-bold">Ready to Reimagine?</h3>
+                        <p className="text-slate-200 text-sm leading-relaxed">Select your preferred style below and click the button to see the magic happen.</p>
                         <button 
                           onClick={() => handleReimagine(selectedStyle)}
-                          className="px-6 py-2 bg-blue-600 rounded-lg font-bold hover:bg-blue-700 shadow-xl shadow-blue-500/40"
+                          className="w-full px-8 py-4 bg-blue-600 rounded-2xl font-bold hover:bg-blue-700 shadow-xl shadow-blue-500/40 transition-all active:scale-95"
                         >
                           Generate Initial Design
                         </button>
@@ -215,14 +215,14 @@ const App: React.FC = () => {
 
               <div className="space-y-6">
                 <div className="space-y-4">
-                  <div className="relative flex items-center gap-4">
-                    <h3 className="font-semibold text-sm uppercase tracking-widest text-slate-500 whitespace-nowrap">Choose a Style</h3>
+                  <div className="relative flex items-center justify-between pb-2">
+                    <h3 className="font-bold text-xs uppercase tracking-[0.2em] text-slate-500">Choose Design Style</h3>
                     <StyleInfoCard style={currentStyleData} />
                   </div>
 
                   <div 
                     ref={carouselRef}
-                    className="flex gap-4 overflow-x-auto pb-4 scroll-smooth snap-x scrollbar-hide"
+                    className="flex gap-5 overflow-x-auto pb-6 scroll-smooth snap-x scrollbar-hide pt-2"
                     style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
                   >
                     {DESIGN_STYLES.map((style) => (
@@ -231,33 +231,33 @@ const App: React.FC = () => {
                         id={`style-btn-${style.id.replace(/\s+/g, '-')}`}
                         onClick={() => handleReimagine(style.id)}
                         disabled={isProcessing}
-                        className={`flex-shrink-0 w-36 snap-start group outline-none transition-all duration-300 ${
-                          selectedStyle === style.id ? 'scale-105' : 'scale-100 hover:scale-[1.02]'
+                        className={`flex-shrink-0 w-40 snap-start group outline-none transition-all duration-300 ${
+                          selectedStyle === style.id ? 'scale-105' : 'scale-100 hover:scale-[1.03]'
                         } ${isProcessing ? 'opacity-50 cursor-not-allowed' : ''}`}
                       >
-                        <div className={`relative aspect-square rounded-2xl overflow-hidden mb-2 border-2 transition-all duration-500 ${
+                        <div className={`relative aspect-[4/5] rounded-3xl overflow-hidden mb-3 border-[3px] transition-all duration-500 shadow-md ${
                           selectedStyle === style.id 
-                            ? 'border-blue-500 ring-4 ring-blue-500/20 shadow-lg shadow-blue-500/20' 
-                            : 'border-transparent group-hover:border-slate-300'
+                            ? 'border-blue-600 ring-4 ring-blue-600/10 shadow-xl shadow-blue-600/20' 
+                            : 'border-white dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-600'
                         }`}>
                           <img 
                             src={style.image} 
                             alt={style.label} 
-                            className={`w-full h-full object-cover transition-transform duration-700 ${
+                            className={`w-full h-full object-cover transition-transform duration-1000 ${
                               selectedStyle === style.id ? 'scale-110' : 'group-hover:scale-110'
                             }`} 
                           />
                           {selectedStyle === style.id && (
-                            <div className="absolute top-2 right-2 bg-blue-600 text-white p-1 rounded-full shadow-md animate-in fade-in zoom-in duration-300 z-10">
-                              <Icon name="Check" size={12} />
+                            <div className="absolute top-3 right-3 bg-blue-600 text-white p-1.5 rounded-full shadow-lg animate-in fade-in zoom-in duration-300 z-10 ring-2 ring-white">
+                              <Icon name="Check" size={14} />
                             </div>
                           )}
                           <div className={`absolute inset-0 transition-colors duration-500 ${
-                            selectedStyle === style.id ? 'bg-black/0' : 'bg-black/20 group-hover:bg-black/0'
+                            selectedStyle === style.id ? 'bg-transparent' : 'bg-black/20 group-hover:bg-transparent'
                           }`} />
                         </div>
-                        <span className={`text-xs font-bold block text-center transition-colors duration-300 ${
-                          selectedStyle === style.id ? 'text-blue-600' : 'text-slate-500'
+                        <span className={`text-sm font-bold block text-center transition-colors duration-300 ${
+                          selectedStyle === style.id ? 'text-blue-600' : 'text-slate-600 dark:text-slate-400'
                         }`}>
                           {style.label}
                         </span>
@@ -271,22 +271,33 @@ const App: React.FC = () => {
         </div>
 
         <div className="lg:col-span-4 space-y-6">
-          <div className="sticky top-24">
+          <div className="sticky top-24 space-y-6">
             <ChatInterface 
               messages={chatMessages} 
               onSendMessage={handleChatMessage} 
               isTyping={isChatTyping} 
             />
             
-            <div className="mt-6 p-6 bg-blue-50 dark:bg-blue-900/10 rounded-2xl border border-blue-100 dark:border-blue-800">
-              <h4 className="font-bold flex items-center gap-2 mb-2 text-blue-600">
-                <Icon name="Lightbulb" size={18} />
+            <div className="p-6 bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm">
+              <h4 className="font-bold flex items-center gap-2 mb-4 text-slate-900 dark:text-slate-100">
+                <div className="w-8 h-8 rounded-lg bg-blue-100 dark:bg-blue-900/40 flex items-center justify-center text-blue-600">
+                  <Icon name="Lightbulb" size={18} />
+                </div>
                 Quick Tips
               </h4>
-              <ul className="text-sm space-y-2 text-slate-700 dark:text-slate-400">
-                <li>• Try saying "Make the walls sage green"</li>
-                <li>• Ask "What furniture goes with {selectedStyle}?"</li>
-                <li>• Use the slider to compare original vs AI</li>
+              <ul className="text-sm space-y-3">
+                <li className="flex gap-2">
+                  <span className="text-blue-600 font-bold">•</span>
+                  <p className="text-slate-700 dark:text-slate-400">Try saying <span className="text-slate-900 dark:text-slate-200 font-medium italic">"Make the walls sage green"</span></p>
+                </li>
+                <li className="flex gap-2">
+                  <span className="text-blue-600 font-bold">•</span>
+                  <p className="text-slate-700 dark:text-slate-400">Ask <span className="text-slate-900 dark:text-slate-200 font-medium italic">"What furniture goes with {selectedStyle}?"</span></p>
+                </li>
+                <li className="flex gap-2">
+                  <span className="text-blue-600 font-bold">•</span>
+                  <p className="text-slate-700 dark:text-slate-400">Use the slider to compare original vs AI designs.</p>
+                </li>
               </ul>
             </div>
           </div>
@@ -294,13 +305,13 @@ const App: React.FC = () => {
       </main>
 
       {originalImage && !generatedImage && (
-        <div className="fixed bottom-6 left-1/2 -translate-x-1/2 md:hidden z-50">
+        <div className="fixed bottom-8 left-1/2 -translate-x-1/2 md:hidden z-50 px-4 w-full max-w-xs">
           <button 
             onClick={() => handleReimagine(selectedStyle)}
             disabled={isProcessing}
-            className="px-8 py-3 bg-blue-600 text-white rounded-full font-bold shadow-2xl shadow-blue-500/50 flex items-center gap-2 disabled:opacity-50"
+            className="w-full py-4 bg-blue-600 text-white rounded-2xl font-bold shadow-2xl shadow-blue-500/50 flex items-center justify-center gap-3 disabled:opacity-50 active:scale-95 transition-all"
           >
-            {isProcessing ? <Icon name="Loader2" className="animate-spin" size={18} /> : <Icon name="Wand2" size={18} />}
+            {isProcessing ? <Icon name="Loader2" className="animate-spin" size={20} /> : <Icon name="Wand2" size={20} />}
             Reimagine Now
           </button>
         </div>

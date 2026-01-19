@@ -2,13 +2,12 @@
 import React, { useEffect, useState } from 'react';
 import Icon from './Icon';
 
-type ThemeMode = 'light' | 'dark' | 'lumina';
+type ThemeMode = 'light' | 'dark';
 
 const ThemeToggle: React.FC = () => {
   const [mode, setMode] = useState<ThemeMode>('light');
 
   useEffect(() => {
-    // Initial theme detection
     const savedTheme = localStorage.getItem('theme') as ThemeMode | null;
     const systemPrefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
     
@@ -19,55 +18,35 @@ const ThemeToggle: React.FC = () => {
 
   const applyTheme = (targetMode: ThemeMode) => {
     const root = window.document.documentElement;
-    
-    // Clear existing theme classes
-    root.classList.remove('dark', 'theme-lumina');
+    root.classList.remove('dark');
     
     if (targetMode === 'dark') {
       root.classList.add('dark');
-    } else if (targetMode === 'lumina') {
-      root.classList.add('theme-lumina');
     }
     
     localStorage.setItem('theme', targetMode);
   };
 
   const toggleTheme = () => {
-    let nextMode: ThemeMode;
-    
-    if (mode === 'light') {
-      nextMode = 'dark';
-    } else if (mode === 'dark') {
-      nextMode = 'lumina';
-    } else {
-      nextMode = 'light';
-    }
-    
+    const nextMode = mode === 'light' ? 'dark' : 'light';
     applyTheme(nextMode);
     setMode(nextMode);
   };
 
-  const getThemeDetails = () => {
-    switch (mode) {
-      case 'dark':
-        return { icon: 'Moon' as const, label: 'Dark Mode', colorClass: 'text-slate-400' };
-      case 'lumina':
-        return { icon: 'Palette' as const, label: 'Lumina Theme', colorClass: 'text-rose-500' };
-      default:
-        return { icon: 'Sun' as const, label: 'Light Mode', colorClass: 'text-amber-500' };
-    }
-  };
-
-  const { icon, label, colorClass } = getThemeDetails();
-
   return (
     <button
       onClick={toggleTheme}
-      className="flex items-center gap-2 px-4 py-2 rounded-full bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition-all border border-slate-200 dark:border-slate-700 shadow-sm active:scale-95"
-      aria-label={`Current theme: ${label}. Click to switch.`}
+      className="flex items-center gap-2 px-4 py-2 rounded-full bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 transition-all border border-slate-200 dark:border-slate-700 shadow-sm active:scale-95 group"
+      aria-label={`Switch to ${mode === 'light' ? 'dark' : 'light'} mode`}
     >
-      <Icon name={icon} size={18} className={colorClass} />
-      <span className="text-xs font-bold uppercase tracking-wider hidden md:inline">{label}</span>
+      <Icon 
+        name={mode === 'light' ? 'Moon' : 'Sun'} 
+        size={18} 
+        className={mode === 'light' ? 'text-slate-600' : 'text-amber-400'} 
+      />
+      <span className="text-xs font-bold uppercase tracking-wider hidden md:inline text-slate-700 dark:text-slate-200">
+        {mode === 'light' ? 'Dark' : 'Light'} Mode
+      </span>
     </button>
   );
 };

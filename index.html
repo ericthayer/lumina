@@ -16,91 +16,15 @@
     body {
       font-family: 'Inter', sans-serif;
       overflow-x: hidden;
+      background-color: #f8fafc; /* slate-50 */
+      color: #0f172a; /* slate-900 */
     }
     .dark {
-      background-color: #0f172a;
-      color: #f8fafc;
+      background-color: #020617; /* slate-950 */
+      color: #f8fafc; /* slate-50 */
     }
 
-    /* Lumina Theme Overrides - High Contrast Warm Minimalism */
-    .theme-lumina {
-      background-color: #fcfcf5; /* Warm Bone/Cream */
-      color: #171717; /* High contrast Charcoal */
-    }
-    
-    .theme-lumina .bg-white, 
-    .theme-lumina .dark\:bg-slate-900,
-    .theme-lumina .bg-slate-50,
-    .theme-lumina .dark\:bg-slate-950 {
-      background-color: #fcfcf5 !important;
-    }
-
-    .theme-lumina header {
-      background-color: rgba(252, 252, 245, 0.9);
-      border-bottom: 1px solid rgba(0, 0, 0, 0.1);
-    }
-
-    /* Fix White text on light background in Lumina mode */
-    .theme-lumina h1,
-    .theme-lumina h2,
-    .theme-lumina h3,
-    .theme-lumina .text-slate-800,
-    .theme-lumina .dark\:text-slate-200,
-    .theme-lumina .text-slate-900,
-    .theme-lumina .dark\:text-slate-100 {
-      color: #171717 !important;
-    }
-
-    .theme-lumina .text-slate-500,
-    .theme-lumina .dark\:text-slate-400 {
-      color: #525252 !important;
-    }
-
-    /* Accent color: Terracotta/Rose */
-    .theme-lumina .bg-blue-600,
-    .theme-lumina .hover\:bg-blue-700:hover {
-      background-color: #e11d48 !important; /* Rose 600 - Good contrast */
-      color: #ffffff !important;
-    }
-
-    .theme-lumina .text-blue-600 {
-      color: #be123c !important; /* Rose 700 for text */
-    }
-
-    .theme-lumina .bg-blue-100 {
-      background-color: #ffe4e6 !important; /* Rose 100 */
-    }
-
-    .theme-lumina .border-blue-500,
-    .theme-lumina .focus\:ring-blue-500:focus {
-      border-color: #e11d48 !important;
-      --tw-ring-color: rgba(225, 29, 72, 0.3) !important;
-    }
-
-    /* Fixes for specific elements in Lumina mode */
-    .theme-lumina .bg-slate-100, 
-    .theme-lumina .dark\:bg-slate-800 {
-      background-color: #f5f5ed !important;
-    }
-
-    .theme-lumina .border-slate-200, 
-    .theme-lumina .dark\:border-slate-800 {
-      border-color: #e5e5d1 !important;
-    }
-
-    /* Chat bubble user fix */
-    .theme-lumina .bg-blue-600.text-white {
-      background-color: #e11d48 !important;
-      color: #ffffff !important;
-    }
-
-    /* Quick tips container */
-    .theme-lumina .bg-blue-50, 
-    .theme-lumina .dark\:bg-blue-900\/10 {
-      background-color: #fef2f2 !important;
-      border-color: #fecaca !important;
-    }
-
+    /* Scrollbar Styling */
     ::-webkit-scrollbar {
       width: 8px;
     }
@@ -108,11 +32,20 @@
       background: transparent;
     }
     ::-webkit-scrollbar-thumb {
-      background: #cbd5e1;
+      background: #cbd5e1; /* slate-300 */
       border-radius: 4px;
     }
     .dark ::-webkit-scrollbar-thumb {
-      background: #475569;
+      background: #334155; /* slate-700 */
+    }
+
+    /* Animation fixes for high-contrast visibility */
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-in {
+      animation: fadeIn 0.4s ease-out forwards;
     }
   </style>
 <script type="importmap">

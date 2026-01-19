@@ -174,7 +174,7 @@ const App: React.FC = () => {
                 <div className="flex items-center gap-4">
                   <button 
                     onClick={() => { setOriginalImage(null); setGeneratedImage(null); }}
-                    className="flex items-center gap-2 px-4 py-2 text-sm font-bold text-slate-700 dark:text-slate-300 hover:text-red-600 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl transition-all shadow-sm active:scale-95"
+                    className="flex items-center gap-2 px-4 py-2 text-sm font-bold text-slate-900 dark:text-slate-100 hover:text-red-600 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl transition-all shadow-sm active:scale-95"
                   >
                     <Icon name="ArrowLeft" size={16} />
                     Reset
@@ -257,7 +257,7 @@ const App: React.FC = () => {
                           }`} />
                         </div>
                         <span className={`text-sm font-bold block text-center transition-colors duration-300 ${
-                          selectedStyle === style.id ? 'text-blue-600' : 'text-slate-600 dark:text-slate-400'
+                          selectedStyle === style.id ? 'text-blue-600' : 'text-slate-700 dark:text-slate-400'
                         }`}>
                           {style.label}
                         </span>
@@ -288,15 +288,15 @@ const App: React.FC = () => {
               <ul className="text-sm space-y-3">
                 <li className="flex gap-2">
                   <span className="text-blue-600 font-bold">•</span>
-                  <p className="text-slate-700 dark:text-slate-400">Try saying <span className="text-slate-900 dark:text-slate-200 font-medium italic">"Make the walls sage green"</span></p>
+                  <p className="text-slate-800 dark:text-slate-400">Try saying <span className="text-slate-900 dark:text-slate-200 font-medium italic">"Make the walls sage green"</span></p>
                 </li>
                 <li className="flex gap-2">
                   <span className="text-blue-600 font-bold">•</span>
-                  <p className="text-slate-700 dark:text-slate-400">Ask <span className="text-slate-900 dark:text-slate-200 font-medium italic">"What furniture goes with {selectedStyle}?"</span></p>
+                  <p className="text-slate-800 dark:text-slate-400">Ask <span className="text-slate-900 dark:text-slate-200 font-medium italic">"What furniture goes with {selectedStyle}?"</span></p>
                 </li>
                 <li className="flex gap-2">
                   <span className="text-blue-600 font-bold">•</span>
-                  <p className="text-slate-700 dark:text-slate-400">Use the slider to compare original vs AI designs.</p>
+                  <p className="text-slate-800 dark:text-slate-400">Use the slider to compare original vs AI designs.</p>
                 </li>
               </ul>
             </div>

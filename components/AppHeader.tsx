@@ -16,8 +16,9 @@ interface AppHeaderProps {
   onLoadDesign: (design: SavedDesign) => void;
   onApplyPreset: (preset: StylePreset) => void;
   onLoadSet: (set: DesignSet) => void;
-  currentView: 'editor' | 'library';
-  onViewChange: (view: 'editor' | 'library') => void;
+  currentView: 'editor' | 'library' | 'help';
+  onViewChange: (view: 'editor' | 'library' | 'help') => void;
+  onHelpClick?: () => void;
 }
 
 const AppHeader: React.FC<AppHeaderProps> = ({ 
@@ -32,7 +33,8 @@ const AppHeader: React.FC<AppHeaderProps> = ({
   onApplyPreset,
   onLoadSet,
   currentView,
-  onViewChange
+  onViewChange,
+  onHelpClick
 }) => {
   return (
     <header className="sticky top-0 z-50 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 h-14">
@@ -59,8 +61,8 @@ const AppHeader: React.FC<AppHeaderProps> = ({
             onLoadDesign={onLoadDesign}
             onApplyPreset={onApplyPreset}
             onLoadSet={onLoadSet}
-            currentView={currentView}
-            onViewChange={onViewChange}
+            currentView={currentView === 'help' ? 'library' : currentView}
+            onViewChange={onViewChange as any}
           />
         </div>
 
@@ -87,7 +89,11 @@ const AppHeader: React.FC<AppHeaderProps> = ({
           </div>
 
           <div className="flex items-center gap-2 border-l border-slate-200 dark:border-slate-800 pl-4 ml-2">
-            <button className="p-2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition-colors" aria-label="Help">
+            <button 
+              onClick={onHelpClick}
+              className={`p-2 transition-colors rounded-lg ${currentView === 'help' ? 'bg-blue-600/10 text-blue-600' : 'text-slate-400 hover:text-slate-600 dark:hover:text-slate-200'}`} 
+              aria-label="Help"
+            >
               <Icon name="CircleHelp" size={18} />
             </button>
             <ThemeToggle />

@@ -5,7 +5,7 @@ import AppHeader from './components/AppHeader';
 import CompareSlider from './components/CompareSlider';
 import ChatInterface from './components/ChatInterface';
 import StyleInfoCard from './components/StyleInfoCard';
-import SavedDesignsModal from './components/SavedDesignsModal';
+import LibraryDashboard from './components/LibraryDashboard';
 import { DESIGN_STYLES, DEFAULT_EXAMPLES } from './constants';
 import { DesignStyle, ChatMessage, SavedDesign, StylePreset, DesignSet } from './types';
 import { reimagineRoom, editDesign, chatWithGemini } from './services/geminiService';
@@ -63,6 +63,7 @@ const DEMO_SETS: DesignSet[] = [
 ];
 
 const App: React.FC = () => {
+  const [view, setView] = useState<'editor' | 'library'>('editor');
   const [originalImage, setOriginalImage] = useState<string | null>(null);
   const [generatedImage, setGeneratedImage] = useState<string | null>(null);
   const [selectedStyle, setSelectedStyle] = useState<DesignStyle>('Mid-Century Modern');
@@ -70,10 +71,9 @@ const App: React.FC = () => {
   const [processingStep, setProcessingStep] = useState(0);
   const [chatMessages, setChatMessages] = useState<ChatMessage[]>([]);
   const [isChatTyping, setIsChatTyping] = useState(false);
-  const [isSavedDesignsModalOpen, setIsSavedDesignsModalOpen] = useState(false);
   const [isAgentPanelVisible, setIsAgentPanelVisible] = useState(true);
   
-  // Persistence state initialized with demo data or localStorage
+  // Persistence state
   const [savedDesigns, setSavedDesigns] = useState<SavedDesign[]>([]);
   const [stylePresets, setStylePresets] = useState<StylePreset[]>([]);
   const [designSets, setDesignSets] = useState<DesignSet[]>([]);
@@ -97,44 +97,30 @@ const App: React.FC = () => {
       const panelVisible = localStorage.getItem('lumina_panel_visible');
       if (panelVisible !== null) setIsAgentPanelVisible(panelVisible === 'true');
     } catch (e) {
-      console.warn("Failed to load from local storage:", e);
-      // Fallback to demo data if parsing fails
       setSavedDesigns(DEMO_DESIGNS);
       setStylePresets(DEMO_PRESETS);
       setDesignSets(DEMO_SETS);
     }
   }, []);
 
-  // Save to LocalStorage with Error Handling
+  // Save to LocalStorage
   useEffect(() => {
     try {
       localStorage.setItem('lumina_saved_designs', JSON.stringify(savedDesigns));
-    } catch (e) {
-      if (e instanceof DOMException && (e.name === 'QuotaExceededError' || e.name === 'NS_ERROR_DOM_QUOTA_REACHED')) {
-        console.error("Local storage quota exceeded. Design history will not persist.");
-      }
-    }
+    } catch (e) {}
   }, [savedDesigns]);
 
   useEffect(() => {
     try {
       localStorage.setItem('lumina_style_presets', JSON.stringify(stylePresets));
-    } catch (e) {
-      console.error("Failed to save presets to local storage:", e);
-    }
+    } catch (e) {}
   }, [stylePresets]);
 
   useEffect(() => {
     try {
       localStorage.setItem('lumina_design_sets', JSON.stringify(designSets));
-    } catch (e) {
-      console.error("Failed to save sets to local storage:", e);
-    }
+    } catch (e) {}
   }, [designSets]);
-
-  useEffect(() => {
-    localStorage.setItem('lumina_panel_visible', String(isAgentPanelVisible));
-  }, [isAgentPanelVisible]);
 
   const resetChat = useCallback(() => {
     setChatMessages([{
@@ -149,6 +135,7 @@ const App: React.FC = () => {
     setGeneratedImage(null);
     setActivePresetName(null);
     resetChat();
+    setView('editor');
   }, [resetChat]);
 
   const resetStyleChange = useCallback(() => {
@@ -159,13 +146,6 @@ const App: React.FC = () => {
   useEffect(() => {
     resetChat();
   }, [resetChat]);
-
-  useEffect(() => {
-    const activeBtn = document.getElementById(`style-btn-${selectedStyle.replace(/\s+/g, '-')}`);
-    if (activeBtn && carouselRef.current) {
-      activeBtn.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
-    }
-  }, [selectedStyle]);
 
   // Simulate multi-step processing for better UX
   useEffect(() => {
@@ -181,6 +161,15 @@ const App: React.FC = () => {
       setProcessingStep(0);
     }
   }, [isProcessing]);
+
+  const getProcessingText = () => {
+    switch(processingStep) {
+      case 1: return "Analyzing space architecture...";
+      case 2: return "Applying style textures and lighting...";
+      case 3: return "Finalizing renders...";
+      default: return "AI Working...";
+    }
+  };
 
   const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -209,26 +198,17 @@ const App: React.FC = () => {
       };
       reader.readAsDataURL(blob);
     } catch (error) {
-      console.error("Failed to load example image:", error);
       setIsProcessing(false);
     }
   };
 
   const handleReimagine = async (style: DesignStyle) => {
     if (!originalImage) return;
-    
-    // Clear active preset when switching styles manually
-    if (selectedStyle !== style) {
-      setActivePresetName(null);
-    }
-    
+    if (selectedStyle !== style) setActivePresetName(null);
     setSelectedStyle(style);
     setIsProcessing(true);
-    
     const result = await reimagineRoom(originalImage, style);
-    if (result) {
-      setGeneratedImage(result);
-    }
+    if (result) setGeneratedImage(result);
     setIsProcessing(false);
   };
 
@@ -241,34 +221,27 @@ const App: React.FC = () => {
     const looksLikeEdit = editKeywords.some(keyword => text.toLowerCase().includes(keyword)) && (generatedImage || originalImage);
 
     if (looksLikeEdit) {
-      const aiResponseText = `Processing your request: "${text}"... I'm thinking about the best way to integrate that into your ${selectedStyle} layout.`;
+      const aiResponseText = `Processing your request: "${text}"...`;
       setChatMessages(prev => [...prev, { role: 'model', text: aiResponseText, timestamp: Date.now() }]);
-      
       const imageToEdit = generatedImage || originalImage;
       if (imageToEdit) {
         setIsProcessing(true);
         const edited = await editDesign(imageToEdit, text);
         if (edited) {
           setGeneratedImage(edited);
-          const successMsg = "I've updated the design! How does it look now? I've also researched some matching items for your updated layout.";
-          setChatMessages(prev => [...prev, { role: 'model', text: successMsg, timestamp: Date.now() }]);
-        } else {
-          setChatMessages(prev => [...prev, { role: 'model', text: "I couldn't quite make that change. Could you try phrasing it differently?", timestamp: Date.now() }]);
+          setChatMessages(prev => [...prev, { role: 'model', text: "I've updated the design! How does it look?", timestamp: Date.now() }]);
         }
         setIsProcessing(false);
       }
     } else {
-      // Use the enhanced Gemini Pro thinking for advice
       const response = await chatWithGemini(text, []);
       setChatMessages(prev => [...prev, { role: 'model', text: response || "I'm not sure, let's talk about design!", timestamp: Date.now() }]);
     }
-    
     setIsChatTyping(false);
   };
 
   const handleSaveDesign = () => {
     if (!generatedImage || !originalImage) return;
-    
     const newDesign: SavedDesign = {
       id: generateId(),
       timestamp: Date.now(),
@@ -277,21 +250,8 @@ const App: React.FC = () => {
       style: selectedStyle,
       name: `Reimagined ${selectedStyle} ${savedDesigns.length + 1}`
     };
-
-    // Check storage size before attempting to update state and save
-    try {
-      const updatedDesigns = [...savedDesigns, newDesign];
-      const testString = JSON.stringify(updatedDesigns);
-      // LocalStorage typically has a 5MB limit. Base64 images are large.
-      if (testString.length > 5 * 1024 * 1024) {
-        alert("Your browser's storage is full. Please delete some old designs from the 'View Saved' folder before saving new ones.");
-        return;
-      }
-      setSavedDesigns(updatedDesigns);
-      alert("Design saved to your collection!");
-    } catch (e) {
-      alert("Could not save design. The images might be too large for browser storage. Try deleting old designs first.");
-    }
+    setSavedDesigns(prev => [...prev, newDesign]);
+    alert("Design saved to library!");
   };
 
   const onLoadDesign = (design: SavedDesign) => {
@@ -299,23 +259,12 @@ const App: React.FC = () => {
     setGeneratedImage(design.generatedImage);
     setSelectedStyle(design.style);
     setActivePresetName(null);
-    setIsSavedDesignsModalOpen(false);
-    setChatMessages(prev => [...prev, { role: 'model', text: `Loaded saved design: ${design.name}.`, timestamp: Date.now() }]);
+    setView('editor');
+    setChatMessages(prev => [...prev, { role: 'model', text: `Loaded ${design.name}.`, timestamp: Date.now() }]);
   };
 
   const onDeleteDesign = (id: string) => {
     setSavedDesigns(prev => prev.filter(d => d.id !== id));
-  };
-
-  const handleSavePreset = (name: string) => {
-    const lastUserMsg = [...chatMessages].reverse().find(m => m.role === 'user');
-    const newPreset: StylePreset = {
-      id: generateId(),
-      name,
-      style: selectedStyle,
-      refinementPrompt: lastUserMsg?.text || ''
-    };
-    setStylePresets(prev => [...prev, newPreset]);
   };
 
   const handleApplyPreset = async (preset: StylePreset) => {
@@ -325,32 +274,6 @@ const App: React.FC = () => {
       handleChatMessage(preset.refinementPrompt);
     } else {
       handleReimagine(preset.style);
-    }
-  };
-
-  const handleDeletePreset = (id: string) => {
-    const presetToDelete = stylePresets.find(p => p.id === id);
-    if (presetToDelete && presetToDelete.name === activePresetName) {
-      setActivePresetName(null);
-    }
-    setStylePresets(prev => prev.filter(p => p.id !== id));
-  };
-
-  const handleLoadSet = (set: DesignSet) => {
-    // If set has designs, load the first one by default
-    if (set.designIds.length > 0) {
-      const firstDesign = savedDesigns.find(d => d.id === set.designIds[0]);
-      if (firstDesign) onLoadDesign(firstDesign);
-      setChatMessages(prev => [...prev, { role: 'model', text: `Loaded design set: ${set.name}. Exploring ${set.designIds.length} reimagined spaces.`, timestamp: Date.now() }]);
-    }
-  };
-
-  const getProcessingText = () => {
-    switch(processingStep) {
-      case 1: return "Analyzing space architecture...";
-      case 2: return "Applying style textures and lighting...";
-      case 3: return "Finalizing renders...";
-      default: return "AI Working...";
     }
   };
 
@@ -366,120 +289,138 @@ const App: React.FC = () => {
         sets={designSets}
         onLoadDesign={onLoadDesign}
         onApplyPreset={handleApplyPreset}
-        onLoadSet={handleLoadSet}
+        onLoadSet={(set) => {
+          if (set.designIds.length > 0) {
+            const first = savedDesigns.find(d => d.id === set.designIds[0]);
+            if (first) onLoadDesign(first);
+          }
+        }}
       />
 
-      <main className="max-w-7xl mx-auto px-4 py-8 grid grid-cols-1 lg:grid-cols-12 gap-8">
-        <div className={`${isAgentPanelVisible ? 'lg:col-span-8' : 'lg:col-span-12'} space-y-6 transition-all duration-300`}>
-          {!originalImage ? (
-            <div className="space-y-8 animate-fade-in">
-              <div className="group relative flex flex-col items-center justify-center h-[450px] border-2 border-dashed border-slate-300 dark:border-slate-700 rounded-3xl bg-white dark:bg-slate-900 hover:border-blue-500 transition-all overflow-hidden shadow-sm">
-                <div className="absolute inset-0 bg-gradient-to-b from-transparent to-slate-50/50 dark:to-slate-900/50 opacity-0 group-hover:opacity-100 transition-opacity" />
-                <div className="z-10 text-center space-y-6">
-                  <div className="w-20 h-20 bg-blue-100 dark:bg-blue-900/40 rounded-3xl flex items-center justify-center mx-auto text-blue-600 shadow-inner">
-                    <Icon name="UploadCloud" size={40} />
+      {view === 'library' ? (
+        <LibraryDashboard 
+          designs={savedDesigns}
+          onLoadDesign={onLoadDesign}
+          onDeleteDesign={onDeleteDesign}
+          onClose={() => setView('editor')}
+          onNewTransformation={resetWorkspace}
+        />
+      ) : (
+        <main className="max-w-7xl mx-auto px-4 py-8 grid grid-cols-1 lg:grid-cols-12 gap-8 animate-in fade-in duration-500">
+          <div className={`${isAgentPanelVisible ? 'lg:col-span-8' : 'lg:col-span-12'} space-y-6 transition-all duration-300`}>
+            {!originalImage ? (
+              <div className="space-y-8 animate-fade-in">
+                <div className="group relative flex flex-col items-center justify-center h-[450px] border-2 border-dashed border-slate-300 dark:border-slate-700 rounded-3xl bg-white dark:bg-slate-900 hover:border-blue-500 transition-all overflow-hidden shadow-sm">
+                  <div className="absolute inset-0 bg-gradient-to-b from-transparent to-slate-50/50 dark:to-slate-900/50 opacity-0 group-hover:opacity-100 transition-opacity" />
+                  <div className="z-10 text-center space-y-6">
+                    <div className="w-20 h-20 bg-blue-100 dark:bg-blue-900/40 rounded-3xl flex items-center justify-center mx-auto text-blue-600 shadow-inner">
+                      <Icon name="UploadCloud" size={40} />
+                    </div>
+                    <div className="px-6 space-y-2">
+                      <h2 className="text-3xl font-bold text-slate-900 dark:text-white">Start Your Makeover</h2>
+                      <p className="text-slate-600 dark:text-slate-400 max-w-sm mx-auto">Upload a photo of your current space to begin your AI-powered design transformation.</p>
+                    </div>
+                    <label className="inline-block px-10 py-4 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-2xl cursor-pointer shadow-xl shadow-blue-500/40 transition-all active:scale-95">
+                      Select Photo
+                      <input type="file" className="hidden" accept="image/*" onChange={handleFileUpload} />
+                    </label>
                   </div>
-                  <div className="px-6 space-y-2">
-                    <h2 className="text-3xl font-bold text-slate-900 dark:text-white">Start Your Makeover</h2>
-                    <p className="text-slate-600 dark:text-slate-400 max-w-sm mx-auto">Upload a photo of your current space to begin your AI-powered design transformation.</p>
+                </div>
+
+                <div className="space-y-6">
+                  <div className="flex items-center gap-4">
+                    <div className="h-px flex-1 bg-slate-200 dark:bg-slate-800" />
+                    <span className="text-xs font-bold uppercase tracking-widest text-slate-500">Or try an example</span>
+                    <div className="h-px flex-1 bg-slate-200 dark:bg-slate-800" />
                   </div>
-                  <label className="inline-block px-10 py-4 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-2xl cursor-pointer shadow-xl shadow-blue-500/40 transition-all active:scale-95">
-                    Select Photo
-                    <input type="file" className="hidden" accept="image/*" onChange={handleFileUpload} />
-                  </label>
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
+                    {DEFAULT_EXAMPLES.map((ex) => (
+                      <button
+                        key={ex.id}
+                        onClick={() => handleSelectExample(ex.url)}
+                        disabled={isProcessing}
+                        className="group relative aspect-video rounded-2xl overflow-hidden border-2 border-transparent hover:border-blue-500 transition-all shadow-md"
+                      >
+                        <img src={ex.url} alt="" className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" />
+                        <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent flex items-end p-4">
+                          <span className="text-sm font-bold text-white tracking-wide">{ex.name}</span>
+                        </div>
+                      </button>
+                    ))}
+                  </div>
                 </div>
               </div>
-
-              <div className="space-y-6">
-                <div className="flex items-center gap-4">
-                  <div className="h-px flex-1 bg-slate-200 dark:bg-slate-800" />
-                  <span className="text-xs font-bold uppercase tracking-widest text-slate-500">Or try an example</span>
-                  <div className="h-px flex-1 bg-slate-200 dark:bg-slate-800" />
-                </div>
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
-                  {DEFAULT_EXAMPLES.map((ex) => (
-                    <button
-                      key={ex.id}
-                      onClick={() => handleSelectExample(ex.url)}
-                      disabled={isProcessing}
-                      aria-label={`Select ${ex.name} example room`}
-                      className="group relative aspect-video rounded-2xl overflow-hidden border-2 border-transparent hover:border-blue-500 transition-all disabled:opacity-50 shadow-md"
-                    >
-                      <img src={ex.url} alt="" className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" aria-hidden="true" />
-                      <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent flex items-end p-4">
-                        <span className="text-sm font-bold text-white tracking-wide">{ex.name}</span>
-                      </div>
-                    </button>
-                  ))}
-                </div>
-              </div>
-            </div>
-          ) : (
-            <div className="space-y-6 animate-fade-in">
-              <div className="relative rounded-3xl overflow-hidden shadow-2xl bg-slate-200 dark:bg-slate-800 ring-1 ring-slate-200 dark:ring-slate-800 min-h-[400px]">
-                {generatedImage ? (
-                  <CompareSlider 
-                    before={originalImage} 
-                    after={generatedImage} 
-                    onSave={handleSaveDesign}
-                    onResetStyle={resetStyleChange}
-                    onResetAll={resetWorkspace}
-                    onViewFiles={() => setIsSavedDesignsModalOpen(true)}
-                    activePresetName={activePresetName}
-                    stylePresets={stylePresets}
-                    onApplyPreset={handleApplyPreset}
-                    onSavePreset={handleSavePreset}
-                    onDeletePreset={handleDeletePreset}
-                  />
-                ) : (
-                  <div className="relative aspect-video">
-                    <img src={originalImage} alt="Your uploaded room photo" className="w-full h-full object-cover" />
-                    {!isProcessing && (
-                      <div className="absolute inset-0 flex items-center justify-center bg-slate-900/40 backdrop-blur-[2px]">
-                        <div className="text-center text-white space-y-4 max-w-sm px-8 py-10 bg-slate-900/60 rounded-3xl border border-white/20 shadow-2xl">
-                          <h3 className="text-2xl font-bold">Ready to Reimagine?</h3>
-                          <p className="text-slate-200 text-sm leading-relaxed">Select your preferred style below and click the button to see the magic happen.</p>
-                          <button 
-                            onClick={() => handleReimagine(selectedStyle)}
-                            className="w-full px-8 py-4 bg-blue-600 rounded-2xl font-bold hover:bg-blue-700 shadow-xl shadow-blue-500/40 transition-all active:scale-95"
-                            aria-label={`Generate initial design in ${selectedStyle} style`}
-                          >
-                            Generate Initial Design
-                          </button>
+            ) : (
+              <div className="space-y-6 animate-fade-in">
+                <div className="relative rounded-3xl overflow-hidden shadow-2xl bg-slate-200 dark:bg-slate-800 ring-1 ring-slate-200 dark:ring-slate-800 min-h-[400px]">
+                  {generatedImage ? (
+                    <CompareSlider 
+                      before={originalImage} 
+                      after={generatedImage} 
+                      onSave={handleSaveDesign}
+                      onResetStyle={resetStyleChange}
+                      onResetAll={resetWorkspace}
+                      onViewFiles={() => setView('library')}
+                      activePresetName={activePresetName}
+                      stylePresets={stylePresets}
+                      onApplyPreset={handleApplyPreset}
+                      onSavePreset={(name) => {
+                        const lastUserMsg = [...chatMessages].reverse().find(m => m.role === 'user');
+                        const newPreset: StylePreset = {
+                          id: generateId(),
+                          name,
+                          style: selectedStyle,
+                          refinementPrompt: lastUserMsg?.text || ''
+                        };
+                        setStylePresets(prev => [...prev, newPreset]);
+                      }}
+                      onDeletePreset={(id) => setStylePresets(prev => prev.filter(p => p.id !== id))}
+                    />
+                  ) : (
+                    <div className="relative aspect-video">
+                      <img src={originalImage} alt="Uploaded room" className="w-full h-full object-cover" />
+                      {!isProcessing && (
+                        <div className="absolute inset-0 flex items-center justify-center bg-slate-900/40 backdrop-blur-[2px]">
+                          <div className="text-center text-white space-y-4 max-w-sm px-8 py-10 bg-slate-900/60 rounded-3xl border border-white/20 shadow-2xl">
+                            <h3 className="text-2xl font-bold">Ready to Reimagine?</h3>
+                            <button 
+                              onClick={() => handleReimagine(selectedStyle)}
+                              className="w-full px-8 py-4 bg-blue-600 rounded-2xl font-bold hover:bg-blue-700 shadow-xl shadow-blue-500/40 transition-all active:scale-95"
+                            >
+                              Generate Initial Design
+                            </button>
+                          </div>
                         </div>
-                      </div>
-                    )}
-                  </div>
-                )}
+                      )}
+                    </div>
+                  )}
 
-                {/* Loading Overlay */}
-                {isProcessing && (
-                  <div className="absolute inset-0 z-50 flex items-center justify-center bg-slate-900/80 backdrop-blur-md animate-in fade-in duration-300" role="status" aria-live="polite">
-                    <div className="text-center space-y-6 max-w-md px-6">
-                      <div className="relative inline-flex">
-                        <div className="w-20 h-20 rounded-full border-4 border-blue-500/30 animate-pulse" />
-                        <Icon name="Loader2" className="absolute inset-0 m-auto animate-spin text-blue-500" size={40} />
-                      </div>
-                      <div className="space-y-2">
-                        <h4 className="text-xl font-bold text-white tracking-tight">{getProcessingText()}</h4>
-                        <div className="w-full bg-slate-800 rounded-full h-1 overflow-hidden">
-                          <div 
-                            className="bg-blue-500 h-full transition-all duration-700 ease-out" 
-                            style={{ width: `${(processingStep / 3) * 100}%` }}
-                          />
+                  {/* Restored Loading Overlay */}
+                  {isProcessing && (
+                    <div className="absolute inset-0 z-50 flex items-center justify-center bg-slate-900/80 backdrop-blur-md animate-in fade-in duration-300" role="status" aria-live="polite">
+                      <div className="text-center space-y-6 max-w-md px-6">
+                        <div className="relative inline-flex">
+                          <div className="w-20 h-20 rounded-full border-4 border-blue-500/30 animate-pulse" />
+                          <Icon name="Loader2" className="absolute inset-0 m-auto animate-spin text-blue-500" size={40} />
                         </div>
-                        <p className="text-slate-400 text-xs font-medium uppercase tracking-[0.2em] pt-2">Powered by Gemini Visual AI</p>
+                        <div className="space-y-2">
+                          <h4 className="text-xl font-bold text-white tracking-tight">{getProcessingText()}</h4>
+                          <div className="w-full bg-slate-800 rounded-full h-1 overflow-hidden">
+                            <div 
+                              className="bg-blue-500 h-full transition-all duration-700 ease-out" 
+                              style={{ width: `${(processingStep / 3) * 100}%` }}
+                            />
+                          </div>
+                          <p className="text-slate-400 text-xs font-medium uppercase tracking-[0.2em] pt-2">Powered by Gemini Visual AI</p>
+                        </div>
                       </div>
                     </div>
-                  </div>
-                )}
-              </div>
+                  )}
+                </div>
 
-              <div className="space-y-6">
                 <div className="space-y-6">
                   <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-4">
                     <div className="space-y-1">
-                      <h3 className="font-bold text-xs uppercase tracking-[0.2em] text-slate-500">Current Palette & Aesthetic</h3>
                       <h4 className="text-2xl font-bold text-slate-900 dark:text-white">{selectedStyle} Style</h4>
                     </div>
                     <div className="flex justify-start md:justify-end">
@@ -490,9 +431,6 @@ const App: React.FC = () => {
                   <div 
                     ref={carouselRef}
                     className="flex gap-5 overflow-x-auto pb-6 scroll-smooth snap-x scrollbar-hide pt-2"
-                    style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
-                    role="listbox"
-                    aria-label="Interior design styles"
                   >
                     {DESIGN_STYLES.map((style) => (
                       <button
@@ -500,36 +438,18 @@ const App: React.FC = () => {
                         id={`style-btn-${style.id.replace(/\s+/g, '-')}`}
                         onClick={() => handleReimagine(style.id)}
                         disabled={isProcessing}
-                        role="option"
-                        aria-selected={selectedStyle === style.id}
-                        aria-label={`Select ${style.label} style${selectedStyle === style.id ? ' (current style)' : ''}`}
                         className={`flex-shrink-0 w-40 snap-start group outline-none transition-all duration-300 ${
                           selectedStyle === style.id ? 'scale-105' : 'scale-100 hover:scale-[1.03]'
-                        } ${isProcessing ? 'opacity-50 cursor-not-allowed' : ''}`}
+                        }`}
                       >
-                        <div className={`relative aspect-[4/5] rounded-3xl overflow-hidden mb-3 border-[3px] transition-all duration-500 shadow-md ${
+                        <div className={`relative aspect-[4/5] rounded-3xl overflow-hidden mb-3 border-[3px] transition-all duration-500 ${
                           selectedStyle === style.id 
-                            ? 'border-blue-600 ring-4 ring-blue-600/10 shadow-xl shadow-blue-600/20' 
-                            : 'border-white dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-600'
+                            ? 'border-blue-600 shadow-xl shadow-blue-600/20' 
+                            : 'border-white dark:border-slate-800'
                         }`}>
-                          <img 
-                            src={style.image} 
-                            alt="" 
-                            className={`w-full h-full object-cover transition-transform duration-1000 ${
-                              selectedStyle === style.id ? 'scale-110' : 'group-hover:scale-110'
-                            }`} 
-                            aria-hidden="true"
-                          />
-                          {selectedStyle === style.id && (
-                            <div className="absolute top-3 right-3 bg-blue-600 text-white p-1.5 rounded-full shadow-lg animate-in fade-in zoom-in duration-300 z-10 ring-2 ring-white">
-                              <Icon name="Check" size={14} aria-hidden="true" />
-                            </div>
-                          )}
-                          <div className={`absolute inset-0 transition-colors duration-500 ${
-                            selectedStyle === style.id ? 'bg-transparent' : 'bg-black/20 group-hover:bg-transparent'
-                          }`} aria-hidden="true" />
+                          <img src={style.image} alt="" className="w-full h-full object-cover" />
                         </div>
-                        <span className={`text-sm font-bold block text-center transition-colors duration-300 ${
+                        <span className={`text-sm font-bold block text-center ${
                           selectedStyle === style.id ? 'text-blue-600' : 'text-slate-800 dark:text-slate-300'
                         }`}>
                           {style.label}
@@ -539,13 +459,11 @@ const App: React.FC = () => {
                   </div>
                 </div>
               </div>
-            </div>
-          )}
-        </div>
+            )}
+          </div>
 
-        {isAgentPanelVisible && (
-          <div className="lg:col-span-4 space-y-6 animate-in slide-in-from-right duration-300">
-            <div className="sticky top-20 space-y-6">
+          {isAgentPanelVisible && (
+            <div className="lg:col-span-4 space-y-6 animate-in slide-in-from-right duration-300">
               <ChatInterface 
                 messages={chatMessages} 
                 onSendMessage={handleChatMessage} 
@@ -554,31 +472,8 @@ const App: React.FC = () => {
                 currentStyle={selectedStyle}
               />
             </div>
-          </div>
-        )}
-      </main>
-
-      {/* Modals */}
-      <SavedDesignsModal 
-        isOpen={isSavedDesignsModalOpen}
-        onClose={() => setIsSavedDesignsModalOpen(false)}
-        designs={savedDesigns}
-        onLoadDesign={onLoadDesign}
-        onDeleteDesign={onDeleteDesign}
-      />
-
-      {originalImage && !generatedImage && (
-        <div className="fixed bottom-8 left-1/2 -translate-x-1/2 md:hidden z-50 px-4 w-full max-w-xs">
-          <button 
-            onClick={() => handleReimagine(selectedStyle)}
-            disabled={isProcessing}
-            className="w-full py-4 bg-blue-600 text-white rounded-2xl font-bold shadow-2xl shadow-blue-500/50 flex items-center justify-center gap-3 disabled:opacity-50 active:scale-95 transition-all"
-            aria-label={`Reimagine room in ${selectedStyle} style`}
-          >
-            {isProcessing ? <Icon name="Loader2" className="animate-spin" size={20} /> : <Icon name="Wand2" size={20} />}
-            Reimagine Now
-          </button>
-        </div>
+          )}
+        </main>
       )}
     </div>
   );

@@ -14,6 +14,7 @@ const App: React.FC = () => {
   const [generatedImage, setGeneratedImage] = useState<string | null>(null);
   const [selectedStyle, setSelectedStyle] = useState<DesignStyle>('Mid-Century Modern');
   const [isProcessing, setIsProcessing] = useState(false);
+  const [processingStep, setProcessingStep] = useState(0);
   const [chatMessages, setChatMessages] = useState<ChatMessage[]>([]);
   const [isChatTyping, setIsChatTyping] = useState(false);
   const carouselRef = useRef<HTMLDivElement>(null);
@@ -44,6 +45,21 @@ const App: React.FC = () => {
       activeBtn.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
     }
   }, [selectedStyle]);
+
+  // Simulate multi-step processing for better UX
+  useEffect(() => {
+    if (isProcessing) {
+      setProcessingStep(1);
+      const timer1 = setTimeout(() => setProcessingStep(2), 2000);
+      const timer2 = setTimeout(() => setProcessingStep(3), 5000);
+      return () => {
+        clearTimeout(timer1);
+        clearTimeout(timer2);
+      };
+    } else {
+      setProcessingStep(0);
+    }
+  }, [isProcessing]);
 
   const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -101,6 +117,7 @@ const App: React.FC = () => {
       
       const imageToEdit = generatedImage || originalImage;
       if (imageToEdit) {
+        setIsProcessing(true);
         const edited = await editDesign(imageToEdit, text);
         if (edited) {
           setGeneratedImage(edited);
@@ -109,6 +126,7 @@ const App: React.FC = () => {
         } else {
           setChatMessages(prev => [...prev, { role: 'model', text: "I couldn't quite make that change. Could you try phrasing it differently?", timestamp: Date.now() }]);
         }
+        setIsProcessing(false);
       }
     } else {
       const response = await chatWithGemini(text, []);
@@ -118,12 +136,21 @@ const App: React.FC = () => {
     setIsChatTyping(false);
   };
 
+  const getProcessingText = () => {
+    switch(processingStep) {
+      case 1: return "Analyzing space architecture...";
+      case 2: return "Applying style textures and lighting...";
+      case 3: return "Finalizing renders...";
+      default: return "AI Working...";
+    }
+  };
+
   return (
     <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 transition-colors">
       <AppHeader onReset={resetWorkspace} isResetVisible={!!originalImage} />
 
       <main className="max-w-7xl mx-auto px-4 py-8 grid grid-cols-1 lg:grid-cols-12 gap-8">
-        <div className="lg:col-span-8 space-y-8">
+        <div className="lg:col-span-8 space-y-6">
           {!originalImage ? (
             <div className="space-y-8 animate-fade-in">
               <div className="group relative flex flex-col items-center justify-center h-[450px] border-2 border-dashed border-slate-300 dark:border-slate-700 rounded-3xl bg-white dark:bg-slate-900 hover:border-blue-500 transition-all overflow-hidden shadow-sm">
@@ -168,49 +195,65 @@ const App: React.FC = () => {
               </div>
             </div>
           ) : (
-            <div className="space-y-8 animate-fade-in">
-              <div className="flex items-center justify-between bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
-                <div className="flex items-center gap-4">
-                  <h2 className="text-lg font-bold text-slate-900 dark:text-white">Canvas Area</h2>
-                </div>
+            <div className="space-y-6 animate-fade-in">
+              <div className="relative rounded-3xl overflow-hidden shadow-2xl bg-slate-200 dark:bg-slate-800 ring-1 ring-slate-200 dark:ring-slate-800 min-h-[400px]">
+                {generatedImage ? (
+                  <CompareSlider before={originalImage} after={generatedImage} />
+                ) : (
+                  <div className="relative aspect-video">
+                    <img src={originalImage} alt="Your uploaded room photo" className="w-full h-full object-cover" />
+                    {!isProcessing && (
+                      <div className="absolute inset-0 flex items-center justify-center bg-slate-900/40 backdrop-blur-[2px]">
+                        <div className="text-center text-white space-y-4 max-w-sm px-8 py-10 bg-slate-900/60 rounded-3xl border border-white/20 shadow-2xl">
+                          <h3 className="text-2xl font-bold">Ready to Reimagine?</h3>
+                          <p className="text-slate-200 text-sm leading-relaxed">Select your preferred style below and click the button to see the magic happen.</p>
+                          <button 
+                            onClick={() => handleReimagine(selectedStyle)}
+                            className="w-full px-8 py-4 bg-blue-600 rounded-2xl font-bold hover:bg-blue-700 shadow-xl shadow-blue-500/40 transition-all active:scale-95"
+                            aria-label={`Generate initial design in ${selectedStyle} style`}
+                          >
+                            Generate Initial Design
+                          </button>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                {/* Loading Overlay */}
                 {isProcessing && (
-                  <div className="flex items-center gap-2 text-blue-600 font-bold text-sm animate-pulse" role="status" aria-live="polite">
-                    <Icon name="Loader2" className="animate-spin" size={16} />
-                    AI Working...
+                  <div className="absolute inset-0 z-50 flex items-center justify-center bg-slate-900/80 backdrop-blur-md animate-in fade-in duration-300" role="status" aria-live="polite">
+                    <div className="text-center space-y-6 max-w-md px-6">
+                      <div className="relative inline-flex">
+                        <div className="w-20 h-20 rounded-full border-4 border-blue-500/30 animate-pulse" />
+                        <Icon name="Loader2" className="absolute inset-0 m-auto animate-spin text-blue-500" size={40} />
+                      </div>
+                      <div className="space-y-2">
+                        <h4 className="text-xl font-bold text-white tracking-tight">{getProcessingText()}</h4>
+                        <div className="w-full bg-slate-800 rounded-full h-1 overflow-hidden">
+                          <div 
+                            className="bg-blue-500 h-full transition-all duration-700 ease-out" 
+                            style={{ width: `${(processingStep / 3) * 100}%` }}
+                          />
+                        </div>
+                        <p className="text-slate-400 text-xs font-medium uppercase tracking-[0.2em] pt-2">Powered by Gemini Visual AI</p>
+                      </div>
+                    </div>
                   </div>
                 )}
               </div>
 
-              {generatedImage ? (
-                <div className="shadow-2xl rounded-3xl overflow-hidden ring-1 ring-slate-200 dark:ring-slate-800">
-                  <CompareSlider before={originalImage} after={generatedImage} />
-                </div>
-              ) : (
-                <div className="relative aspect-video rounded-3xl overflow-hidden shadow-2xl bg-slate-200 dark:bg-slate-800 ring-1 ring-slate-200 dark:ring-slate-800">
-                  <img src={originalImage} alt="Your uploaded room photo" className="w-full h-full object-cover" />
-                  {!isProcessing && (
-                    <div className="absolute inset-0 flex items-center justify-center bg-slate-900/40 backdrop-blur-[2px]">
-                      <div className="text-center text-white space-y-4 max-w-sm px-8 py-10 bg-slate-900/60 rounded-3xl border border-white/20 shadow-2xl">
-                        <h3 className="text-2xl font-bold">Ready to Reimagine?</h3>
-                        <p className="text-slate-200 text-sm leading-relaxed">Select your preferred style below and click the button to see the magic happen.</p>
-                        <button 
-                          onClick={() => handleReimagine(selectedStyle)}
-                          className="w-full px-8 py-4 bg-blue-600 rounded-2xl font-bold hover:bg-blue-700 shadow-xl shadow-blue-500/40 transition-all active:scale-95"
-                          aria-label={`Generate initial design in ${selectedStyle} style`}
-                        >
-                          Generate Initial Design
-                        </button>
-                      </div>
-                    </div>
-                  )}
-                </div>
-              )}
-
               <div className="space-y-6">
-                <div className="space-y-4">
-                  <div className="relative flex items-center justify-between pb-2">
-                    <h3 className="font-bold text-xs uppercase tracking-[0.2em] text-slate-500">Choose Design Style</h3>
-                    <StyleInfoCard style={currentStyleData} />
+                <div className="space-y-6">
+                  {/* Repositioned Header & Style Spotlight */}
+                  <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-4">
+                    <div className="space-y-1">
+                      <h3 className="font-bold text-xs uppercase tracking-[0.2em] text-slate-500">Current Palette & Aesthetic</h3>
+                      <h4 className="text-2xl font-bold text-slate-900 dark:text-white">{selectedStyle} Style</h4>
+                    </div>
+                    <div className="flex justify-start md:justify-end">
+                      <StyleInfoCard style={currentStyleData} />
+                    </div>
                   </div>
 
                   <div 

@@ -67,7 +67,7 @@ export const editDesign = async (base64Image: string, editPrompt: string): Promi
 };
 
 /**
- * Chat with Gemini Pro for design advice.
+ * Chat with Gemini Pro for design advice with enhanced thinking mode.
  */
 export const chatWithGemini = async (message: string, history: { role: 'user' | 'model', parts: { text: string }[] }[]) => {
   const ai = getAI();
@@ -77,6 +77,7 @@ export const chatWithGemini = async (message: string, history: { role: 'user' | 
       model: 'gemini-3-pro-preview',
       config: {
         systemInstruction: SYSTEM_INSTRUCTION,
+        thinkingConfig: { thinkingBudget: 32768 }
       }
     });
 

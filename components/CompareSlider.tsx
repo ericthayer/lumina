@@ -6,11 +6,20 @@ import ToolbarOverlay from './ToolbarOverlay';
 interface CompareSliderProps {
   before: string;
   after: string;
+  onSave: () => void;
   onResetStyle: () => void;
   onResetAll: () => void;
+  onViewFiles: () => void;
 }
 
-const CompareSlider: React.FC<CompareSliderProps> = ({ before, after, onResetStyle, onResetAll }) => {
+const CompareSlider: React.FC<CompareSliderProps> = ({ 
+  before, 
+  after, 
+  onSave, 
+  onResetStyle, 
+  onResetAll,
+  onViewFiles
+}) => {
   const [sliderPos, setSliderPos] = useState(50);
   const [orientation, setOrientation] = useState<'horizontal' | 'vertical'>('horizontal');
   const [isSwitching, setIsSwitching] = useState(false);
@@ -47,16 +56,11 @@ const CompareSlider: React.FC<CompareSliderProps> = ({ before, after, onResetSty
   }, []);
 
   const toggleOrientation = () => {
-    // Start fading out the UI elements for a smooth transition
     setIsFading(true);
-    
-    // After fade out duration, perform the structural swap
     setTimeout(() => {
       setIsSwitching(true);
       setOrientation(prev => prev === 'horizontal' ? 'vertical' : 'horizontal');
       setSliderPos(50);
-      
-      // Brief structural transition suppression to handle the axis jump cleanly
       setTimeout(() => {
         setIsSwitching(false);
         setIsFading(false);
@@ -64,7 +68,6 @@ const CompareSlider: React.FC<CompareSliderProps> = ({ before, after, onResetSty
     }, 150);
   };
 
-  // Helper to determine structural transition behavior
   const structuralTransition = (isDragging.current || isSwitching) ? 'none' : 'all 0.5s cubic-bezier(0.4, 0, 0.2, 1)';
 
   return (
@@ -77,7 +80,6 @@ const CompareSlider: React.FC<CompareSliderProps> = ({ before, after, onResetSty
       onMouseDown={handleMouseDown}
       onTouchMove={handleMove}
     >
-      {/* After Image (Full width background) */}
       <img 
         src={after} 
         alt="After" 
@@ -85,7 +87,6 @@ const CompareSlider: React.FC<CompareSliderProps> = ({ before, after, onResetSty
         draggable={false}
       />
 
-      {/* Before Image (Clipped) */}
       <div 
         className="absolute inset-0 w-full h-full overflow-hidden z-10"
         style={{ 
@@ -116,7 +117,6 @@ const CompareSlider: React.FC<CompareSliderProps> = ({ before, after, onResetSty
         Enhanced
       </div>
 
-      {/* Slider Bar */}
       <div 
         className={`absolute bg-white shadow-[0_0_15px_rgba(0,0,0,0.5)] z-30 transition-opacity duration-200 ${
           orientation === 'horizontal' ? 'top-0 bottom-0 w-1' : 'left-0 right-0 h-1'
@@ -140,18 +140,16 @@ const CompareSlider: React.FC<CompareSliderProps> = ({ before, after, onResetSty
         </div>
       </div>
 
-      {/* Interaction Hint */}
       <div className={`absolute left-6 bottom-6 flex justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-20 pointer-events-none ${orientation === 'vertical' ? 'left-auto right-6 top-6 bottom-auto' : ''} ${isFading ? '!opacity-0' : ''}`}>
         <div className="bg-black/60 backdrop-blur-sm text-white text-[10px] font-bold px-4 py-2 rounded-full uppercase tracking-[0.2em]">
           Drag handle to compare
         </div>
       </div>
 
-      {/* Toolbar Overlay */}
       <ToolbarOverlay 
-        onSave={() => console.log('Save triggered')}
+        onSave={onSave}
         onToggleOrientation={toggleOrientation}
-        onViewFiles={() => console.log('View files triggered')}
+        onViewFiles={onViewFiles}
         onShare={() => console.log('Share menu opened')}
         onResetStyle={onResetStyle}
         onResetAll={onResetAll}

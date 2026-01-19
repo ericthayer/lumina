@@ -5,8 +5,10 @@ import AppHeader from './components/AppHeader';
 import CompareSlider from './components/CompareSlider';
 import ChatInterface from './components/ChatInterface';
 import StyleInfoCard from './components/StyleInfoCard';
+import SavedDesignsModal from './components/SavedDesignsModal';
+import StylePresetsBar from './components/StylePresetsBar';
 import { DESIGN_STYLES, DEFAULT_EXAMPLES } from './constants';
-import { DesignStyle, ChatMessage, DesignHistory } from './types';
+import { DesignStyle, ChatMessage, SavedDesign, StylePreset } from './types';
 import { reimagineRoom, editDesign, chatWithGemini } from './services/geminiService';
 
 const App: React.FC = () => {
@@ -17,9 +19,32 @@ const App: React.FC = () => {
   const [processingStep, setProcessingStep] = useState(0);
   const [chatMessages, setChatMessages] = useState<ChatMessage[]>([]);
   const [isChatTyping, setIsChatTyping] = useState(false);
-  const carouselRef = useRef<HTMLDivElement>(null);
+  const [isSavedDesignsModalOpen, setIsSavedDesignsModalOpen] = useState(false);
+  
+  // Persistence state
+  const [savedDesigns, setSavedDesigns] = useState<SavedDesign[]>([]);
+  const [stylePresets, setStylePresets] = useState<StylePreset[]>([]);
 
+  const carouselRef = useRef<HTMLDivElement>(null);
   const currentStyleData = DESIGN_STYLES.find(s => s.id === selectedStyle) || DESIGN_STYLES[0];
+
+  // Load from LocalStorage
+  useEffect(() => {
+    const saved = localStorage.getItem('lumina_saved_designs');
+    if (saved) setSavedDesigns(JSON.parse(saved));
+    
+    const presets = localStorage.getItem('lumina_style_presets');
+    if (presets) setStylePresets(JSON.parse(presets));
+  }, []);
+
+  // Save to LocalStorage
+  useEffect(() => {
+    localStorage.setItem('lumina_saved_designs', JSON.stringify(savedDesigns));
+  }, [savedDesigns]);
+
+  useEffect(() => {
+    localStorage.setItem('lumina_style_presets', JSON.stringify(stylePresets));
+  }, [stylePresets]);
 
   const resetChat = useCallback(() => {
     setChatMessages([{
@@ -116,7 +141,7 @@ const App: React.FC = () => {
     const looksLikeEdit = editKeywords.some(keyword => text.toLowerCase().includes(keyword)) && (generatedImage || originalImage);
 
     if (looksLikeEdit) {
-      const aiResponseText = `Processing your request: "${text}"... One moment while I update the visualization.`;
+      const aiResponseText = `Processing your request: "${text}"... I'm thinking about the best way to integrate that into your ${selectedStyle} layout.`;
       setChatMessages(prev => [...prev, { role: 'model', text: aiResponseText, timestamp: Date.now() }]);
       
       const imageToEdit = generatedImage || originalImage;
@@ -125,7 +150,7 @@ const App: React.FC = () => {
         const edited = await editDesign(imageToEdit, text);
         if (edited) {
           setGeneratedImage(edited);
-          const successMsg = "I've updated the design! How does it look now? I've also found some matching items you might like.";
+          const successMsg = "I've updated the design! How does it look now? I've also researched some matching items for your updated layout.";
           setChatMessages(prev => [...prev, { role: 'model', text: successMsg, timestamp: Date.now() }]);
         } else {
           setChatMessages(prev => [...prev, { role: 'model', text: "I couldn't quite make that change. Could you try phrasing it differently?", timestamp: Date.now() }]);
@@ -133,11 +158,58 @@ const App: React.FC = () => {
         setIsProcessing(false);
       }
     } else {
+      // Use the enhanced Gemini Pro thinking for advice
       const response = await chatWithGemini(text, []);
       setChatMessages(prev => [...prev, { role: 'model', text: response || "I'm not sure, let's talk about design!", timestamp: Date.now() }]);
     }
     
     setIsChatTyping(false);
+  };
+
+  const handleSaveDesign = () => {
+    if (!generatedImage || !originalImage) return;
+    const newDesign: SavedDesign = {
+      id: crypto.randomUUID(),
+      timestamp: Date.now(),
+      originalImage,
+      generatedImage,
+      style: selectedStyle,
+      name: `Reimagined ${selectedStyle} ${savedDesigns.length + 1}`
+    };
+    setSavedDesigns(prev => [...prev, newDesign]);
+    alert("Design saved to your collection!");
+  };
+
+  const onLoadDesign = (design: SavedDesign) => {
+    setOriginalImage(design.originalImage);
+    setGeneratedImage(design.generatedImage);
+    setSelectedStyle(design.style);
+    setIsSavedDesignsModalOpen(false);
+    setChatMessages(prev => [...prev, { role: 'model', text: `Loaded saved design: ${design.name}.`, timestamp: Date.now() }]);
+  };
+
+  const onDeleteDesign = (id: string) => {
+    setSavedDesigns(prev => prev.filter(d => d.id !== id));
+  };
+
+  const handleSavePreset = (name: string) => {
+    const lastUserMsg = [...chatMessages].reverse().find(m => m.role === 'user');
+    const newPreset: StylePreset = {
+      id: crypto.randomUUID(),
+      name,
+      style: selectedStyle,
+      refinementPrompt: lastUserMsg?.text || ''
+    };
+    setStylePresets(prev => [...prev, newPreset]);
+  };
+
+  const handleApplyPreset = async (preset: StylePreset) => {
+    setSelectedStyle(preset.style);
+    if (preset.refinementPrompt && (generatedImage || originalImage)) {
+      handleChatMessage(preset.refinementPrompt);
+    } else {
+      handleReimagine(preset.style);
+    }
   };
 
   const getProcessingText = () => {
@@ -205,8 +277,10 @@ const App: React.FC = () => {
                   <CompareSlider 
                     before={originalImage} 
                     after={generatedImage} 
+                    onSave={handleSaveDesign}
                     onResetStyle={resetStyleChange}
                     onResetAll={resetWorkspace}
+                    onViewFiles={() => setIsSavedDesignsModalOpen(true)}
                   />
                 ) : (
                   <div className="relative aspect-video">
@@ -263,6 +337,14 @@ const App: React.FC = () => {
                       <StyleInfoCard style={currentStyleData} />
                     </div>
                   </div>
+
+                  {/* Presets Bar */}
+                  <StylePresetsBar 
+                    presets={stylePresets}
+                    onApplyPreset={handleApplyPreset}
+                    onSavePreset={handleSavePreset}
+                    onDeletePreset={(id) => setStylePresets(prev => prev.filter(p => p.id !== id))}
+                  />
 
                   <div 
                     ref={carouselRef}
@@ -355,6 +437,15 @@ const App: React.FC = () => {
           </div>
         </div>
       </main>
+
+      {/* Modals */}
+      <SavedDesignsModal 
+        isOpen={isSavedDesignsModalOpen}
+        onClose={() => setIsSavedDesignsModalOpen(false)}
+        designs={savedDesigns}
+        onLoadDesign={onLoadDesign}
+        onDeleteDesign={onDeleteDesign}
+      />
 
       {originalImage && !generatedImage && (
         <div className="fixed bottom-8 left-1/2 -translate-x-1/2 md:hidden z-50 px-4 w-full max-w-xs">

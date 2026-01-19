@@ -20,3 +20,19 @@ export interface DesignHistory {
   style: DesignStyle;
   prompt: string;
 }
+
+export interface SavedDesign {
+  id: string;
+  timestamp: number;
+  originalImage: string;
+  generatedImage: string;
+  style: DesignStyle;
+  name: string;
+}
+
+export interface StylePreset {
+  id: string;
+  name: string;
+  style: DesignStyle;
+  refinementPrompt: string;
+}

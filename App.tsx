@@ -109,7 +109,7 @@ const App: React.FC = () => {
             <div className="w-10 h-10 bg-blue-600 rounded-xl flex items-center justify-center text-white shadow-lg shadow-blue-500/30">
               <Icon name="Sparkles" />
             </div>
-            <h1 className="text-xl font-bold tracking-tight">Lumina AI</h1>
+            <h1 className="text-xl font-bold tracking-tight text-slate-900 dark:text-white">Lumina AI</h1>
           </div>
           <div className="flex items-center gap-4">
             <ThemeToggle />
@@ -122,14 +122,14 @@ const App: React.FC = () => {
           {!originalImage ? (
             <div className="space-y-8">
               <div className="group relative flex flex-col items-center justify-center h-[400px] border-2 border-dashed border-slate-300 dark:border-slate-700 rounded-3xl bg-white dark:bg-slate-900 hover:border-blue-500 transition-all overflow-hidden">
-                <div className="absolute inset-0 bg-gradient-to-b from-transparent to-slate-50/50 dark:to-slate-900/50 opacity-0 group-hover:opacity-100 transition-opacity" />
+                <div className="absolute inset-0 bg-gradient-to-b from-transparent to-slate-50/5 dark:to-slate-900/50 opacity-0 group-hover:opacity-100 transition-opacity" />
                 <div className="z-10 text-center space-y-4">
                   <div className="w-16 h-16 bg-blue-100 dark:bg-blue-900/30 rounded-2xl flex items-center justify-center mx-auto text-blue-600">
                     <Icon name="UploadCloud" size={32} />
                   </div>
-                  <div>
-                    <h2 className="text-2xl font-bold">Start Your Makeover</h2>
-                    <p className="text-slate-500 dark:text-slate-400 mt-2">Upload a photo of your current space</p>
+                  <div className="px-6">
+                    <h2 className="text-2xl font-bold text-slate-900 dark:text-white">Start Your Makeover</h2>
+                    <p className="text-slate-600 dark:text-slate-400 mt-2">Upload a photo of your current space to begin</p>
                   </div>
                   <label className="inline-block px-8 py-3 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-xl cursor-pointer shadow-lg shadow-blue-500/30 transition-all active:scale-95">
                     Select Photo
@@ -167,12 +167,12 @@ const App: React.FC = () => {
                 <div className="flex items-center gap-3">
                   <button 
                     onClick={() => { setOriginalImage(null); setGeneratedImage(null); }}
-                    className="flex items-center gap-2 px-3 py-1.5 text-sm font-medium text-slate-500 hover:text-red-500 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg transition-colors shadow-sm"
+                    className="flex items-center gap-2 px-3 py-1.5 text-sm font-medium text-slate-600 dark:text-slate-300 hover:text-red-500 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg transition-colors shadow-sm"
                   >
                     <Icon name="ArrowLeft" size={16} />
                     Reset
                   </button>
-                  <h2 className="text-lg font-bold">Workspace</h2>
+                  <h2 className="text-lg font-bold text-slate-900 dark:text-white">Workspace</h2>
                 </div>
                 {isProcessing && (
                   <div className="flex items-center gap-2 text-blue-600 font-medium text-sm">
@@ -206,7 +206,6 @@ const App: React.FC = () => {
 
               <div className="space-y-6">
                 <div className="space-y-4">
-                  {/* Style Section Header with Integrated Spotlight */}
                   <div className="relative flex items-center gap-4">
                     <h3 className="font-semibold text-sm uppercase tracking-widest text-slate-500 whitespace-nowrap">Choose a Style</h3>
                     <StyleInfoCard style={currentStyleData} />
@@ -247,11 +246,11 @@ const App: React.FC = () => {
             />
             
             <div className="mt-6 p-6 bg-blue-50 dark:bg-blue-900/10 rounded-2xl border border-blue-100 dark:border-blue-800">
-              <h4 className="font-bold flex items-center gap-2 mb-2">
-                <Icon name="Lightbulb" size={18} className="text-blue-600" />
+              <h4 className="font-bold flex items-center gap-2 mb-2 text-blue-600">
+                <Icon name="Lightbulb" size={18} />
                 Quick Tips
               </h4>
-              <ul className="text-sm space-y-2 text-slate-600 dark:text-slate-400">
+              <ul className="text-sm space-y-2 text-slate-700 dark:text-slate-400">
                 <li>• Try saying "Make the walls sage green"</li>
                 <li>• Ask "What furniture goes with {selectedStyle}?"</li>
                 <li>• Use the slider to compare original vs AI</li>

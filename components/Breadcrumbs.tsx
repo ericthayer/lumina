@@ -2,6 +2,7 @@
 import React from 'react';
 import Icon from './Icon';
 import QuickViewPopover from './QuickViewPopover';
+import ProjectSelectorPopover from './ProjectSelectorPopover';
 import { SavedDesign, StylePreset, DesignSet } from '../types';
 
 interface BreadcrumbsProps {
@@ -13,6 +14,8 @@ interface BreadcrumbsProps {
   onLoadDesign: (design: SavedDesign) => void;
   onApplyPreset: (preset: StylePreset) => void;
   onLoadSet: (set: DesignSet) => void;
+  currentView: 'editor' | 'library';
+  onViewChange: (view: 'editor' | 'library') => void;
 }
 
 const Breadcrumbs: React.FC<BreadcrumbsProps> = ({ 
@@ -23,24 +26,24 @@ const Breadcrumbs: React.FC<BreadcrumbsProps> = ({
   sets,
   onLoadDesign,
   onApplyPreset,
-  onLoadSet
+  onLoadSet,
+  currentView,
+  onViewChange
 }) => {
   return (
     <nav className="flex items-center text-sm font-medium" aria-label="Breadcrumb">
       <ol className="flex items-center space-x-2 md:space-x-4">
-        {/* Project Segment */}
+        {/* Project Segment - With Selector Popover */}
         <li className="flex items-center">
-          <div className="flex items-center gap-2 px-2 py-1 rounded-md hover:bg-slate-100 dark:hover:bg-slate-800 cursor-default transition-colors">
-            <Icon name="Database" size={16} className="text-slate-400" />
-            <span className="text-slate-900 dark:text-slate-100 font-semibold whitespace-nowrap hidden sm:inline">Design Library</span>
-            <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-500 border border-slate-200 dark:border-slate-700 uppercase tracking-tighter">v1</span>
-            <Icon name="ChevronsUpDown" size={14} className="text-slate-400" />
-          </div>
+          <ProjectSelectorPopover 
+            currentView={currentView} 
+            onViewChange={onViewChange} 
+          />
         </li>
 
         <li className="text-slate-300 dark:text-slate-700 font-light" aria-hidden="true">/</li>
 
-        {/* Workspace Segment - Now uses QuickViewPopover */}
+        {/* Workspace Segment - Uses QuickViewPopover */}
         <li className="flex items-center">
           <QuickViewPopover 
             designs={designs}
@@ -52,7 +55,7 @@ const Breadcrumbs: React.FC<BreadcrumbsProps> = ({
           />
         </li>
 
-        {isResetVisible && (
+        {isResetVisible && currentView === 'editor' && (
           <>
             <li className="text-slate-300 dark:text-slate-700 font-light" aria-hidden="true">/</li>
             <li className="flex items-center">

@@ -16,6 +16,8 @@ interface AppHeaderProps {
   onLoadDesign: (design: SavedDesign) => void;
   onApplyPreset: (preset: StylePreset) => void;
   onLoadSet: (set: DesignSet) => void;
+  currentView: 'editor' | 'library';
+  onViewChange: (view: 'editor' | 'library') => void;
 }
 
 const AppHeader: React.FC<AppHeaderProps> = ({ 
@@ -28,14 +30,19 @@ const AppHeader: React.FC<AppHeaderProps> = ({
   sets,
   onLoadDesign,
   onApplyPreset,
-  onLoadSet
+  onLoadSet,
+  currentView,
+  onViewChange
 }) => {
   return (
     <header className="sticky top-0 z-50 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 h-14">
       <div className="max-w-full h-full px-4 flex items-center justify-between">
         {/* Left Side: Logo & Breadcrumbs */}
         <div className="flex items-center gap-4 flex-1">
-          <div className="flex items-center gap-2 group cursor-pointer">
+          <div 
+            className="flex items-center gap-2 group cursor-pointer"
+            onClick={() => onViewChange('editor')}
+          >
             <div className="w-8 h-8 bg-blue-600 rounded-lg flex items-center justify-center text-white shadow-lg shadow-blue-500/30 group-hover:scale-105 transition-transform">
               <Icon name="Sparkles" size={18} />
             </div>
@@ -52,6 +59,8 @@ const AppHeader: React.FC<AppHeaderProps> = ({
             onLoadDesign={onLoadDesign}
             onApplyPreset={onApplyPreset}
             onLoadSet={onLoadSet}
+            currentView={currentView}
+            onViewChange={onViewChange}
           />
         </div>
 

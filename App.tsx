@@ -295,6 +295,8 @@ const App: React.FC = () => {
             if (first) onLoadDesign(first);
           }
         }}
+        currentView={view}
+        onViewChange={setView}
       />
 
       {view === 'library' ? (

@@ -1,0 +1,7 @@
+{
+  "name": "Lumina Interior AI",
+  "description": "An interactive AI-powered room makeover app that reimagines your space using advanced Gemini models. Upload a photo, swap styles, and refine designs with real-time AI chat.",
+  "requestFramePermissions": [
+    "camera"
+  ]
+}

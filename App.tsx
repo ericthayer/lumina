@@ -352,7 +352,7 @@ const App: React.FC = () => {
               </div>
             ) : (
               <div className="space-y-6 animate-fade-in">
-                <div className="relative rounded-3xl overflow-hidden shadow-2xl bg-slate-200 dark:bg-slate-800 ring-1 ring-slate-200 dark:ring-slate-800 min-h-[400px]">
+                <div className="relative rounded-3xl shadow-2xl bg-slate-200 dark:bg-slate-800 ring-1 ring-slate-200 dark:ring-slate-800 min-h-[400px]">
                   {generatedImage ? (
                     <CompareSlider 
                       before={originalImage} 
@@ -377,7 +377,7 @@ const App: React.FC = () => {
                       onDeletePreset={(id) => setStylePresets(prev => prev.filter(p => p.id !== id))}
                     />
                   ) : (
-                    <div className="relative aspect-video">
+                    <div className="relative aspect-video rounded-3xl overflow-hidden">
                       <img src={originalImage} alt="Uploaded room" className="w-full h-full object-cover" />
                       {!isProcessing && (
                         <div className="absolute inset-0 flex items-center justify-center bg-slate-900/40 backdrop-blur-[2px]">
@@ -397,7 +397,7 @@ const App: React.FC = () => {
 
                   {/* Restored Loading Overlay */}
                   {isProcessing && (
-                    <div className="absolute inset-0 z-50 flex items-center justify-center bg-slate-900/80 backdrop-blur-md animate-in fade-in duration-300" role="status" aria-live="polite">
+                    <div className="absolute inset-0 z-50 flex items-center justify-center bg-slate-900/80 backdrop-blur-md rounded-3xl animate-in fade-in duration-300" role="status" aria-live="polite">
                       <div className="text-center space-y-6 max-w-md px-6">
                         <div className="relative inline-flex">
                           <div className="w-20 h-20 rounded-full border-4 border-blue-500/30 animate-pulse" />

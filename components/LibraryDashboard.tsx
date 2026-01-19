@@ -42,7 +42,7 @@ const LibraryDashboard: React.FC<LibraryDashboardProps> = ({
         {/* Dashboard Header */}
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div className="flex items-center gap-4">
-            <h1 className="text-3xl font-medium tracking-tight">Projects</h1>
+            <h1 className="text-3xl font-medium tracking-tight">Design Library</h1>
             <div className="flex bg-[#1e1e1e] p-1 rounded-lg border border-slate-800 ml-4">
               <button 
                 onClick={() => setShowArchived(false)}

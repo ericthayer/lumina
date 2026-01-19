@@ -32,8 +32,8 @@ const Breadcrumbs: React.FC<BreadcrumbsProps> = ({
         <li className="flex items-center">
           <div className="flex items-center gap-2 px-2 py-1 rounded-md hover:bg-slate-100 dark:hover:bg-slate-800 cursor-default transition-colors">
             <Icon name="Database" size={16} className="text-slate-400" />
-            <span className="text-slate-900 dark:text-slate-100 font-semibold whitespace-nowrap hidden sm:inline">Lumina Design</span>
-            <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-500 border border-slate-200 dark:border-slate-700 uppercase tracking-tighter">FREE</span>
+            <span className="text-slate-900 dark:text-slate-100 font-semibold whitespace-nowrap hidden sm:inline">Design Library</span>
+            <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-500 border border-slate-200 dark:border-slate-700 uppercase tracking-tighter">v1</span>
             <Icon name="ChevronsUpDown" size={14} className="text-slate-400" />
           </div>
         </li>

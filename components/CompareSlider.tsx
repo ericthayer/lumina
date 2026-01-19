@@ -150,9 +150,10 @@ const CompareSlider: React.FC<CompareSliderProps> = ({ before, after }) => {
         onSave={() => console.log('Save triggered')}
         onToggleOrientation={toggleOrientation}
         onViewFiles={() => console.log('View files triggered')}
-        onShare={() => console.log('Share triggered')}
+        onShare={() => console.log('Share menu opened')}
         onReset={() => console.log('Reset triggered')}
         isVertical={orientation === 'vertical'}
+        afterImage={after}
       />
     </div>
   );

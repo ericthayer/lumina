@@ -21,10 +21,10 @@ const Breadcrumbs: React.FC<BreadcrumbsProps> = ({ onReset, isResetVisible }) =>
           </div>
         </li>
 
-        <li className="text-slate-300 dark:text-slate-700 font-light" aria-hidden="true">/</li>
+        <li className="hidden text-slate-300 dark:text-slate-700 font-light" aria-hidden="true">/</li>
 
         {/* Workspace Segment */}
-        <li className="flex items-center">
+        <li className="hidden items-center">
           <div className="flex items-center gap-2 px-2 py-1 rounded-md hover:bg-slate-100 dark:hover:bg-slate-800 cursor-default transition-colors">
             <Icon name="Box" size={16} className="text-slate-400" />
             <span className="text-slate-900 dark:text-slate-100 font-semibold whitespace-nowrap">Workspace</span>
@@ -43,7 +43,7 @@ const Breadcrumbs: React.FC<BreadcrumbsProps> = ({ onReset, isResetVisible }) =>
                 aria-label="Reset workspace"
               >
                 <Icon name="Plug" size={14} />
-                Connect / Reset
+                Reset
               </button>
             </li>
           </>

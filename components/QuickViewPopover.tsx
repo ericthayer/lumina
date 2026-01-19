@@ -1,5 +1,5 @@
 
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef, useEffect, useMemo } from 'react';
 import Icon from './Icon';
 import { SavedDesign, StylePreset, DesignSet } from '../types';
 
@@ -12,6 +12,7 @@ interface QuickViewPopoverProps {
   onLoadDesign: (design: SavedDesign) => void;
   onApplyPreset: (preset: StylePreset) => void;
   onLoadSet: (set: DesignSet) => void;
+  currentView: 'editor' | 'library';
 }
 
 const QuickViewPopover: React.FC<QuickViewPopoverProps> = ({
@@ -20,11 +21,28 @@ const QuickViewPopover: React.FC<QuickViewPopoverProps> = ({
   sets,
   onLoadDesign,
   onApplyPreset,
-  onLoadSet
+  onLoadSet,
+  currentView
 }) => {
   const [isOpen, setIsOpen] = useState(false);
   const [mode, setMode] = useState<ViewMode>('DESIGNS');
   const popoverRef = useRef<HTMLDivElement>(null);
+
+  // Available modes based on current view
+  const availableModes = useMemo(() => {
+    const base: ViewMode[] = ['DESIGNS', 'PRESETS'];
+    if (currentView === 'library') {
+      base.push('SETS');
+    }
+    return base;
+  }, [currentView]);
+
+  // Ensure current mode is valid when view changes
+  useEffect(() => {
+    if (!availableModes.includes(mode)) {
+      setMode('DESIGNS');
+    }
+  }, [availableModes, mode]);
 
   // Close when clicking outside
   useEffect(() => {
@@ -41,10 +59,9 @@ const QuickViewPopover: React.FC<QuickViewPopoverProps> = ({
 
   const toggleMode = (e: React.MouseEvent) => {
     e.stopPropagation();
-    const modes: ViewMode[] = ['DESIGNS', 'PRESETS', 'SETS'];
-    const currentIndex = modes.indexOf(mode);
-    const nextIndex = (currentIndex + 1) % modes.length;
-    setMode(modes[nextIndex]);
+    const currentIndex = availableModes.indexOf(mode);
+    const nextIndex = (currentIndex + 1) % availableModes.length;
+    setMode(availableModes[nextIndex]);
   };
 
   const getActiveList = () => {
@@ -75,7 +92,7 @@ const QuickViewPopover: React.FC<QuickViewPopoverProps> = ({
         <span 
           onClick={toggleMode}
           className="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-500 border border-amber-200 dark:border-amber-800/50 uppercase tracking-tighter cursor-pointer hover:bg-amber-200 dark:hover:bg-amber-800 transition-colors"
-          title="Click to cycle between Designs, Presets, and Sets"
+          title={`Click to cycle between ${availableModes.join(', ')}`}
         >
           {mode}
         </span>

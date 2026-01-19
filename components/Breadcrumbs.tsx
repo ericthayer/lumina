@@ -52,6 +52,7 @@ const Breadcrumbs: React.FC<BreadcrumbsProps> = ({
             onLoadDesign={onLoadDesign}
             onApplyPreset={onApplyPreset}
             onLoadSet={onLoadSet}
+            currentView={currentView}
           />
         </li>
 

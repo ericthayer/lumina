@@ -1,15 +1,17 @@
 
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef, useEffect, useMemo } from 'react';
 import Icon from './Icon';
-import { ChatMessage } from '../types';
+import { ChatMessage, DesignStyle } from '../types';
 
 interface ChatInterfaceProps {
   onSendMessage: (msg: string) => void;
   messages: ChatMessage[];
   isTyping: boolean;
+  onClearChat: () => void;
+  currentStyle: DesignStyle;
 }
 
-const ChatInterface: React.FC<ChatInterfaceProps> = ({ onSendMessage, messages, isTyping }) => {
+const ChatInterface: React.FC<ChatInterfaceProps> = ({ onSendMessage, messages, isTyping, onClearChat, currentStyle }) => {
   const [input, setInput] = useState('');
   const scrollRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
@@ -42,8 +44,27 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({ onSendMessage, messages, 
     }
   };
 
+  const suggestions = useMemo(() => {
+    const base = [
+      `Tell me more about ${currentStyle}`,
+      "Keep layout but make the rug blue",
+      "Suggest accent colors",
+    ];
+    
+    const styleSpecific: Record<string, string[]> = {
+      'Mid-Century Modern': ["Suggest teak furniture", "Modern lighting ideas"],
+      'Scandinavian': ["Hygge decor tips", "Light wood accent ideas"],
+      'Industrial': ["Exposed brick decor", "Metal furniture tips"],
+      'Bohemian': ["Plant arrangement ideas", "Layered rug suggestions"],
+      'Minimalist': ["Decluttering tips", "Neutral palette ideas"],
+      'Japandi': ["Zen garden accents", "Natural material focus"],
+    };
+
+    return [...base, ...(styleSpecific[currentStyle] || [])];
+  }, [currentStyle]);
+
   return (
-    <div className="flex flex-col h-[520px] bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden transition-colors">
+    <div className="flex flex-col h-[600px] bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden transition-colors">
       {/* Header */}
       <div className="p-5 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between bg-white/50 dark:bg-slate-900/50 backdrop-blur-sm">
         <div className="flex items-center gap-3">
@@ -58,6 +79,14 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({ onSendMessage, messages, 
             <span className="text-[10px] font-bold text-green-600 uppercase tracking-widest">Active Now</span>
           </div>
         </div>
+        <button 
+          onClick={onClearChat}
+          className="p-2 text-slate-400 hover:text-red-500 transition-colors"
+          title="Clear Chat History"
+          aria-label="Clear chat history"
+        >
+          <Icon name="Trash2" size={18} />
+        </button>
       </div>
 
       {/* Messages */}
@@ -90,6 +119,22 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({ onSendMessage, messages, 
             </div>
           </div>
         )}
+      </div>
+
+      {/* Suggestions */}
+      <div className="px-5 py-2 overflow-x-auto bg-white dark:bg-slate-900 border-t border-slate-50 dark:border-slate-800 scrollbar-hide">
+        <div className="flex gap-2 whitespace-nowrap">
+          {suggestions.map((s, i) => (
+            <button
+              key={i}
+              onClick={() => onSendMessage(s)}
+              disabled={isTyping}
+              className="px-3 py-1.5 text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 rounded-full border border-slate-200 dark:border-slate-700 hover:border-blue-500 hover:text-blue-600 transition-all active:scale-95 disabled:opacity-50"
+            >
+              {s}
+            </button>
+          ))}
+        </div>
       </div>
 
       {/* Input */}

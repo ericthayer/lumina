@@ -20,13 +20,17 @@ const App: React.FC = () => {
 
   const currentStyleData = DESIGN_STYLES.find(s => s.id === selectedStyle) || DESIGN_STYLES[0];
 
-  useEffect(() => {
+  const resetChat = useCallback(() => {
     setChatMessages([{
       role: 'model',
       text: "Hi! I'm Lumina, your AI Interior Consultant. Upload a photo of your room or pick an example below to get started!",
       timestamp: Date.now()
     }]);
   }, []);
+
+  useEffect(() => {
+    resetChat();
+  }, [resetChat]);
 
   useEffect(() => {
     const activeBtn = document.getElementById(`style-btn-${selectedStyle.replace(/\s+/g, '-')}`);
@@ -157,9 +161,10 @@ const App: React.FC = () => {
                       key={ex.id}
                       onClick={() => handleSelectExample(ex.url)}
                       disabled={isProcessing}
+                      aria-label={`Select ${ex.name} example room`}
                       className="group relative aspect-video rounded-2xl overflow-hidden border-2 border-transparent hover:border-blue-500 transition-all disabled:opacity-50 shadow-md"
                     >
-                      <img src={ex.url} alt={ex.name} className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" />
+                      <img src={ex.url} alt="" className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" aria-hidden="true" />
                       <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent flex items-end p-4">
                         <span className="text-sm font-bold text-white tracking-wide">{ex.name}</span>
                       </div>
@@ -175,6 +180,7 @@ const App: React.FC = () => {
                   <button 
                     onClick={() => { setOriginalImage(null); setGeneratedImage(null); }}
                     className="flex items-center gap-2 px-4 py-2 text-sm font-bold text-slate-900 dark:text-slate-100 hover:text-red-600 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl transition-all shadow-sm active:scale-95"
+                    aria-label="Reset workspace and upload a new photo"
                   >
                     <Icon name="ArrowLeft" size={16} />
                     Reset
@@ -182,7 +188,7 @@ const App: React.FC = () => {
                   <h2 className="text-lg font-bold text-slate-900 dark:text-white">Workspace</h2>
                 </div>
                 {isProcessing && (
-                  <div className="flex items-center gap-2 text-blue-600 font-bold text-sm animate-pulse">
+                  <div className="flex items-center gap-2 text-blue-600 font-bold text-sm animate-pulse" role="status" aria-live="polite">
                     <Icon name="Loader2" className="animate-spin" size={16} />
                     AI Working...
                   </div>
@@ -195,7 +201,7 @@ const App: React.FC = () => {
                 </div>
               ) : (
                 <div className="relative aspect-video rounded-3xl overflow-hidden shadow-2xl bg-slate-200 dark:bg-slate-800 ring-1 ring-slate-200 dark:ring-slate-800">
-                  <img src={originalImage} alt="Original" className="w-full h-full object-cover" />
+                  <img src={originalImage} alt="Your uploaded room photo" className="w-full h-full object-cover" />
                   {!isProcessing && (
                     <div className="absolute inset-0 flex items-center justify-center bg-slate-900/40 backdrop-blur-[2px]">
                       <div className="text-center text-white space-y-4 max-w-sm px-8 py-10 bg-slate-900/60 rounded-3xl border border-white/20 shadow-2xl">
@@ -204,6 +210,7 @@ const App: React.FC = () => {
                         <button 
                           onClick={() => handleReimagine(selectedStyle)}
                           className="w-full px-8 py-4 bg-blue-600 rounded-2xl font-bold hover:bg-blue-700 shadow-xl shadow-blue-500/40 transition-all active:scale-95"
+                          aria-label={`Generate initial design in ${selectedStyle} style`}
                         >
                           Generate Initial Design
                         </button>
@@ -224,6 +231,8 @@ const App: React.FC = () => {
                     ref={carouselRef}
                     className="flex gap-5 overflow-x-auto pb-6 scroll-smooth snap-x scrollbar-hide pt-2"
                     style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
+                    role="listbox"
+                    aria-label="Interior design styles"
                   >
                     {DESIGN_STYLES.map((style) => (
                       <button
@@ -231,6 +240,9 @@ const App: React.FC = () => {
                         id={`style-btn-${style.id.replace(/\s+/g, '-')}`}
                         onClick={() => handleReimagine(style.id)}
                         disabled={isProcessing}
+                        role="option"
+                        aria-selected={selectedStyle === style.id}
+                        aria-label={`Select ${style.label} style${selectedStyle === style.id ? ' (current style)' : ''}`}
                         className={`flex-shrink-0 w-40 snap-start group outline-none transition-all duration-300 ${
                           selectedStyle === style.id ? 'scale-105' : 'scale-100 hover:scale-[1.03]'
                         } ${isProcessing ? 'opacity-50 cursor-not-allowed' : ''}`}
@@ -242,22 +254,23 @@ const App: React.FC = () => {
                         }`}>
                           <img 
                             src={style.image} 
-                            alt={style.label} 
+                            alt="" 
                             className={`w-full h-full object-cover transition-transform duration-1000 ${
                               selectedStyle === style.id ? 'scale-110' : 'group-hover:scale-110'
                             }`} 
+                            aria-hidden="true"
                           />
                           {selectedStyle === style.id && (
                             <div className="absolute top-3 right-3 bg-blue-600 text-white p-1.5 rounded-full shadow-lg animate-in fade-in zoom-in duration-300 z-10 ring-2 ring-white">
-                              <Icon name="Check" size={14} />
+                              <Icon name="Check" size={14} aria-hidden="true" />
                             </div>
                           )}
                           <div className={`absolute inset-0 transition-colors duration-500 ${
                             selectedStyle === style.id ? 'bg-transparent' : 'bg-black/20 group-hover:bg-transparent'
-                          }`} />
+                          }`} aria-hidden="true" />
                         </div>
                         <span className={`text-sm font-bold block text-center transition-colors duration-300 ${
-                          selectedStyle === style.id ? 'text-blue-600' : 'text-slate-700 dark:text-slate-400'
+                          selectedStyle === style.id ? 'text-blue-600' : 'text-slate-800 dark:text-slate-300'
                         }`}>
                           {style.label}
                         </span>
@@ -276,26 +289,28 @@ const App: React.FC = () => {
               messages={chatMessages} 
               onSendMessage={handleChatMessage} 
               isTyping={isChatTyping} 
+              onClearChat={resetChat}
+              currentStyle={selectedStyle}
             />
             
             <div className="p-6 bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm">
               <h4 className="font-bold flex items-center gap-2 mb-4 text-slate-900 dark:text-slate-100">
-                <div className="w-8 h-8 rounded-lg bg-blue-100 dark:bg-blue-900/40 flex items-center justify-center text-blue-600">
+                <div className="w-8 h-8 rounded-lg bg-blue-100 dark:bg-blue-900/40 flex items-center justify-center text-blue-600" aria-hidden="true">
                   <Icon name="Lightbulb" size={18} />
                 </div>
                 Quick Tips
               </h4>
               <ul className="text-sm space-y-3">
                 <li className="flex gap-2">
-                  <span className="text-blue-600 font-bold">•</span>
+                  <span className="text-blue-600 font-bold" aria-hidden="true">•</span>
                   <p className="text-slate-800 dark:text-slate-400">Try saying <span className="text-slate-900 dark:text-slate-200 font-medium italic">"Make the walls sage green"</span></p>
                 </li>
                 <li className="flex gap-2">
-                  <span className="text-blue-600 font-bold">•</span>
+                  <span className="text-blue-600 font-bold" aria-hidden="true">•</span>
                   <p className="text-slate-800 dark:text-slate-400">Ask <span className="text-slate-900 dark:text-slate-200 font-medium italic">"What furniture goes with {selectedStyle}?"</span></p>
                 </li>
                 <li className="flex gap-2">
-                  <span className="text-blue-600 font-bold">•</span>
+                  <span className="text-blue-600 font-bold" aria-hidden="true">•</span>
                   <p className="text-slate-800 dark:text-slate-400">Use the slider to compare original vs AI designs.</p>
                 </li>
               </ul>
@@ -310,6 +325,7 @@ const App: React.FC = () => {
             onClick={() => handleReimagine(selectedStyle)}
             disabled={isProcessing}
             className="w-full py-4 bg-blue-600 text-white rounded-2xl font-bold shadow-2xl shadow-blue-500/50 flex items-center justify-center gap-3 disabled:opacity-50 active:scale-95 transition-all"
+            aria-label={`Reimagine room in ${selectedStyle} style`}
           >
             {isProcessing ? <Icon name="Loader2" className="animate-spin" size={20} /> : <Icon name="Wand2" size={20} />}
             Reimagine Now

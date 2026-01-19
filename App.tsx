@@ -18,6 +18,50 @@ const generateId = () => {
   return Math.random().toString(36).substring(2, 15) + Math.random().toString(36).substring(2, 15);
 };
 
+// Demo Data Constants
+const DEMO_DESIGNS: SavedDesign[] = [
+  {
+    id: 'demo-1',
+    name: 'Warm Scandinavian Loft',
+    style: 'Scandinavian',
+    timestamp: Date.now() - 86400000,
+    originalImage: DEFAULT_EXAMPLES[0].url,
+    generatedImage: DESIGN_STYLES[1].image,
+  },
+  {
+    id: 'demo-2',
+    name: 'Industrial Kitchen Edit',
+    style: 'Industrial',
+    timestamp: Date.now() - 172800000,
+    originalImage: DEFAULT_EXAMPLES[2].url,
+    generatedImage: DESIGN_STYLES[2].image,
+  }
+];
+
+const DEMO_PRESETS: StylePreset[] = [
+  {
+    id: 'preset-1',
+    name: 'Emerald Velvet MCM',
+    style: 'Mid-Century Modern',
+    refinementPrompt: 'Make the sofa emerald green velvet and add a gold floor lamp'
+  },
+  {
+    id: 'preset-2',
+    name: 'Japandi Zen Garden',
+    style: 'Japandi',
+    refinementPrompt: 'Add more indoor bamboo plants and a minimalist low coffee table'
+  }
+];
+
+const DEMO_SETS: DesignSet[] = [
+  {
+    id: 'set-1',
+    name: 'Modern Home Refresh',
+    designIds: ['demo-1', 'demo-2'],
+    timestamp: Date.now()
+  }
+];
+
 const App: React.FC = () => {
   const [originalImage, setOriginalImage] = useState<string | null>(null);
   const [generatedImage, setGeneratedImage] = useState<string | null>(null);
@@ -29,7 +73,7 @@ const App: React.FC = () => {
   const [isSavedDesignsModalOpen, setIsSavedDesignsModalOpen] = useState(false);
   const [isAgentPanelVisible, setIsAgentPanelVisible] = useState(true);
   
-  // Persistence state
+  // Persistence state initialized with demo data or localStorage
   const [savedDesigns, setSavedDesigns] = useState<SavedDesign[]>([]);
   const [stylePresets, setStylePresets] = useState<StylePreset[]>([]);
   const [designSets, setDesignSets] = useState<DesignSet[]>([]);
@@ -42,18 +86,22 @@ const App: React.FC = () => {
   useEffect(() => {
     try {
       const saved = localStorage.getItem('lumina_saved_designs');
-      if (saved) setSavedDesigns(JSON.parse(saved));
+      setSavedDesigns(saved ? JSON.parse(saved) : DEMO_DESIGNS);
       
       const presets = localStorage.getItem('lumina_style_presets');
-      if (presets) setStylePresets(JSON.parse(presets));
+      setStylePresets(presets ? JSON.parse(presets) : DEMO_PRESETS);
 
       const sets = localStorage.getItem('lumina_design_sets');
-      if (sets) setDesignSets(JSON.parse(sets));
+      setDesignSets(sets ? JSON.parse(sets) : DEMO_SETS);
       
       const panelVisible = localStorage.getItem('lumina_panel_visible');
       if (panelVisible !== null) setIsAgentPanelVisible(panelVisible === 'true');
     } catch (e) {
       console.warn("Failed to load from local storage:", e);
+      // Fallback to demo data if parsing fails
+      setSavedDesigns(DEMO_DESIGNS);
+      setStylePresets(DEMO_PRESETS);
+      setDesignSets(DEMO_SETS);
     }
   }, []);
 

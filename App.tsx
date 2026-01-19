@@ -6,7 +6,6 @@ import CompareSlider from './components/CompareSlider';
 import ChatInterface from './components/ChatInterface';
 import StyleInfoCard from './components/StyleInfoCard';
 import SavedDesignsModal from './components/SavedDesignsModal';
-import StylePresetsBar from './components/StylePresetsBar';
 import { DESIGN_STYLES, DEFAULT_EXAMPLES } from './constants';
 import { DesignStyle, ChatMessage, SavedDesign, StylePreset } from './types';
 import { reimagineRoom, editDesign, chatWithGemini } from './services/geminiService';
@@ -24,6 +23,7 @@ const App: React.FC = () => {
   // Persistence state
   const [savedDesigns, setSavedDesigns] = useState<SavedDesign[]>([]);
   const [stylePresets, setStylePresets] = useState<StylePreset[]>([]);
+  const [activePresetName, setActivePresetName] = useState<string | null>(null);
 
   const carouselRef = useRef<HTMLDivElement>(null);
   const currentStyleData = DESIGN_STYLES.find(s => s.id === selectedStyle) || DESIGN_STYLES[0];
@@ -57,11 +57,13 @@ const App: React.FC = () => {
   const resetWorkspace = useCallback(() => {
     setOriginalImage(null);
     setGeneratedImage(null);
+    setActivePresetName(null);
     resetChat();
   }, [resetChat]);
 
   const resetStyleChange = useCallback(() => {
     setGeneratedImage(null);
+    setActivePresetName(null);
   }, []);
 
   useEffect(() => {
@@ -97,6 +99,7 @@ const App: React.FC = () => {
       reader.onload = (event) => {
         setOriginalImage(event.target?.result as string);
         setGeneratedImage(null);
+        setActivePresetName(null);
       };
       reader.readAsDataURL(file);
     }
@@ -111,6 +114,7 @@ const App: React.FC = () => {
       reader.onloadend = () => {
         setOriginalImage(reader.result as string);
         setGeneratedImage(null);
+        setActivePresetName(null);
         setIsProcessing(false);
       };
       reader.readAsDataURL(blob);
@@ -122,6 +126,12 @@ const App: React.FC = () => {
 
   const handleReimagine = async (style: DesignStyle) => {
     if (!originalImage) return;
+    
+    // Clear active preset when switching styles manually
+    if (selectedStyle !== style) {
+      setActivePresetName(null);
+    }
+    
     setSelectedStyle(style);
     setIsProcessing(true);
     
@@ -184,6 +194,7 @@ const App: React.FC = () => {
     setOriginalImage(design.originalImage);
     setGeneratedImage(design.generatedImage);
     setSelectedStyle(design.style);
+    setActivePresetName(null);
     setIsSavedDesignsModalOpen(false);
     setChatMessages(prev => [...prev, { role: 'model', text: `Loaded saved design: ${design.name}.`, timestamp: Date.now() }]);
   };
@@ -204,12 +215,21 @@ const App: React.FC = () => {
   };
 
   const handleApplyPreset = async (preset: StylePreset) => {
+    setActivePresetName(preset.name);
     setSelectedStyle(preset.style);
     if (preset.refinementPrompt && (generatedImage || originalImage)) {
       handleChatMessage(preset.refinementPrompt);
     } else {
       handleReimagine(preset.style);
     }
+  };
+
+  const handleDeletePreset = (id: string) => {
+    const presetToDelete = stylePresets.find(p => p.id === id);
+    if (presetToDelete && presetToDelete.name === activePresetName) {
+      setActivePresetName(null);
+    }
+    setStylePresets(prev => prev.filter(p => p.id !== id));
   };
 
   const getProcessingText = () => {
@@ -281,6 +301,11 @@ const App: React.FC = () => {
                     onResetStyle={resetStyleChange}
                     onResetAll={resetWorkspace}
                     onViewFiles={() => setIsSavedDesignsModalOpen(true)}
+                    activePresetName={activePresetName}
+                    stylePresets={stylePresets}
+                    onApplyPreset={handleApplyPreset}
+                    onSavePreset={handleSavePreset}
+                    onDeletePreset={handleDeletePreset}
                   />
                 ) : (
                   <div className="relative aspect-video">
@@ -337,14 +362,6 @@ const App: React.FC = () => {
                       <StyleInfoCard style={currentStyleData} />
                     </div>
                   </div>
-
-                  {/* Presets Bar */}
-                  <StylePresetsBar 
-                    presets={stylePresets}
-                    onApplyPreset={handleApplyPreset}
-                    onSavePreset={handleSavePreset}
-                    onDeletePreset={(id) => setStylePresets(prev => prev.filter(p => p.id !== id))}
-                  />
 
                   <div 
                     ref={carouselRef}

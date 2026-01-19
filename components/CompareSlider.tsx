@@ -2,6 +2,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import Icon from './Icon';
 import ToolbarOverlay from './ToolbarOverlay';
+import { StylePreset } from '../types';
 
 interface CompareSliderProps {
   before: string;
@@ -10,6 +11,11 @@ interface CompareSliderProps {
   onResetStyle: () => void;
   onResetAll: () => void;
   onViewFiles: () => void;
+  activePresetName?: string | null;
+  stylePresets: StylePreset[];
+  onApplyPreset: (preset: StylePreset) => void;
+  onSavePreset: (name: string) => void;
+  onDeletePreset: (id: string) => void;
 }
 
 const CompareSlider: React.FC<CompareSliderProps> = ({ 
@@ -18,7 +24,12 @@ const CompareSlider: React.FC<CompareSliderProps> = ({
   onSave, 
   onResetStyle, 
   onResetAll,
-  onViewFiles
+  onViewFiles,
+  activePresetName,
+  stylePresets,
+  onApplyPreset,
+  onSavePreset,
+  onDeletePreset
 }) => {
   const [sliderPos, setSliderPos] = useState(50);
   const [orientation, setOrientation] = useState<'horizontal' | 'vertical'>('horizontal');
@@ -111,10 +122,18 @@ const CompareSlider: React.FC<CompareSliderProps> = ({
         </div>
       </div>
 
-      <div className={`absolute px-3 py-1 bg-blue-600 text-white text-[10px] font-bold rounded-full uppercase tracking-widest z-20 transition-all duration-300 ${
+      <div className={`absolute flex items-center gap-2 z-20 transition-all duration-300 ${
         orientation === 'horizontal' ? 'top-4 right-4' : 'bottom-4 left-4'
       } ${isFading ? 'opacity-0 scale-95' : 'opacity-100 scale-100'}`}>
-        Enhanced
+        {activePresetName && (
+          <div className="flex items-center gap-1.5 px-3 py-1 bg-slate-900/80 backdrop-blur-md text-white text-[10px] font-bold rounded-full uppercase tracking-widest border border-white/10 shadow-lg animate-in slide-in-from-right-2 duration-300">
+            <Icon name="Bookmark" size={10} className="text-blue-400" />
+            {activePresetName}
+          </div>
+        )}
+        <div className="px-3 py-1 bg-blue-600 text-white text-[10px] font-bold rounded-full uppercase tracking-widest shadow-lg">
+          Enhanced
+        </div>
       </div>
 
       <div 
@@ -155,6 +174,10 @@ const CompareSlider: React.FC<CompareSliderProps> = ({
         onResetAll={onResetAll}
         isVertical={orientation === 'vertical'}
         afterImage={after}
+        stylePresets={stylePresets}
+        onApplyPreset={onApplyPreset}
+        onSavePreset={onSavePreset}
+        onDeletePreset={onDeletePreset}
       />
     </div>
   );

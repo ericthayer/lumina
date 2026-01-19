@@ -111,7 +111,7 @@ const CompareSlider: React.FC<CompareSliderProps> = ({ before, after }) => {
       <div className={`absolute px-3 py-1 bg-blue-600 text-white text-[10px] font-bold rounded-full uppercase tracking-widest z-20 transition-all duration-300 ${
         orientation === 'horizontal' ? 'top-4 right-4' : 'bottom-4 left-4'
       } ${isFading ? 'opacity-0 scale-95' : 'opacity-100 scale-100'}`}>
-        AI Reimagined
+        Enhanced
       </div>
 
       {/* Slider Bar */}
@@ -139,7 +139,7 @@ const CompareSlider: React.FC<CompareSliderProps> = ({ before, after }) => {
       </div>
 
       {/* Interaction Hint */}
-      <div className={`absolute left-6 bottom-6 flex justify-center opacity-0 group-hover:opacity-100 transition-all duration-300 z-20 pointer-events-none ${orientation === 'vertical' ? 'translate-y-[-40px]' : ''} ${isFading ? '!opacity-0' : ''}`}>
+      <div className={`absolute left-6 bottom-6 flex justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-20 pointer-events-none ${orientation === 'vertical' ? 'left-auto right-6 top-6 bottom-auto' : ''} ${isFading ? '!opacity-0' : ''}`}>
         <div className="bg-black/60 backdrop-blur-sm text-white text-[10px] font-bold px-4 py-2 rounded-full uppercase tracking-[0.2em]">
           Drag handle to compare
         </div>

@@ -3,6 +3,7 @@ import React from 'react';
 import Icon from './Icon';
 import ThemeToggle from './ThemeToggle';
 import Breadcrumbs from './Breadcrumbs';
+import FeedbackPopover from './FeedbackPopover';
 import { SavedDesign, StylePreset, DesignSet } from '../types';
 
 interface AppHeaderProps {
@@ -68,11 +69,10 @@ const AppHeader: React.FC<AppHeaderProps> = ({
 
         {/* Right Side: Search, Feedback, Toggle, User */}
         <div className="flex items-center gap-3">
-          <div className="hidden lg:flex items-center mr-4">
-            <span className="text-[12px] font-medium text-slate-400 dark:text-slate-500 hover:text-slate-600 dark:hover:text-slate-300 transition-colors cursor-pointer mr-6">
-              Feedback
-            </span>
-            <div className="relative group">
+          <div className="hidden lg:flex items-center mr-6">
+            <FeedbackPopover />
+            
+            <div className="relative group ml-6">
               <div className="absolute inset-y-0 left-3 flex items-center pointer-events-none">
                 <Icon name="Search" size={14} className="text-slate-400" />
               </div>

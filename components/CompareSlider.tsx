@@ -12,6 +12,7 @@ const CompareSlider: React.FC<CompareSliderProps> = ({ before, after }) => {
   const [sliderPos, setSliderPos] = useState(50);
   const [orientation, setOrientation] = useState<'horizontal' | 'vertical'>('horizontal');
   const [isSwitching, setIsSwitching] = useState(false);
+  const [isFading, setIsFading] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
   const isDragging = useRef(false);
 
@@ -44,19 +45,25 @@ const CompareSlider: React.FC<CompareSliderProps> = ({ before, after }) => {
   }, []);
 
   const toggleOrientation = () => {
-    // Suppress transitions during the jump
-    setIsSwitching(true);
-    setOrientation(prev => prev === 'horizontal' ? 'vertical' : 'horizontal');
-    setSliderPos(50);
+    // Start fading out the UI elements for a smooth transition
+    setIsFading(true);
     
-    // Briefly wait before re-enabling transitions for normal use
+    // After fade out duration, perform the structural swap
     setTimeout(() => {
-      setIsSwitching(false);
-    }, 50);
+      setIsSwitching(true);
+      setOrientation(prev => prev === 'horizontal' ? 'vertical' : 'horizontal');
+      setSliderPos(50);
+      
+      // Brief structural transition suppression to handle the axis jump cleanly
+      setTimeout(() => {
+        setIsSwitching(false);
+        setIsFading(false);
+      }, 50);
+    }, 150);
   };
 
-  // Helper to determine if we should transition
-  const transitionStyle = (isDragging.current || isSwitching) ? 'none' : 'all 0.5s ease-out';
+  // Helper to determine structural transition behavior
+  const structuralTransition = (isDragging.current || isSwitching) ? 'none' : 'all 0.5s cubic-bezier(0.4, 0, 0.2, 1)';
 
   return (
     <div 
@@ -82,7 +89,8 @@ const CompareSlider: React.FC<CompareSliderProps> = ({ before, after }) => {
         style={{ 
           width: orientation === 'horizontal' ? `${sliderPos}%` : '100%',
           height: orientation === 'vertical' ? `${sliderPos}%` : '100%',
-          transition: transitionStyle
+          transition: structuralTransition,
+          opacity: isFading ? 0.9 : 1
         }}
       >
         <img 
@@ -95,29 +103,29 @@ const CompareSlider: React.FC<CompareSliderProps> = ({ before, after }) => {
           }}
           draggable={false}
         />
-        <div className="absolute top-4 left-4 px-3 py-1 bg-black/50 backdrop-blur-md text-white text-[10px] font-bold rounded-full uppercase tracking-widest z-20">
+        <div className={`absolute top-4 left-4 px-3 py-1 bg-black/50 backdrop-blur-md text-white text-[10px] font-bold rounded-full uppercase tracking-widest z-20 transition-opacity duration-200 ${isFading ? 'opacity-0' : 'opacity-100'}`}>
           Original
         </div>
       </div>
 
-      <div className={`absolute px-3 py-1 bg-blue-600 text-white text-[10px] font-bold rounded-full uppercase tracking-widest z-20 ${
+      <div className={`absolute px-3 py-1 bg-blue-600 text-white text-[10px] font-bold rounded-full uppercase tracking-widest z-20 transition-all duration-300 ${
         orientation === 'horizontal' ? 'top-4 right-4' : 'bottom-4 left-4'
-      }`}>
+      } ${isFading ? 'opacity-0 scale-95' : 'opacity-100 scale-100'}`}>
         AI Reimagined
       </div>
 
       {/* Slider Bar */}
       <div 
-        className={`absolute bg-white shadow-[0_0_15px_rgba(0,0,0,0.5)] z-30 ${
+        className={`absolute bg-white shadow-[0_0_15px_rgba(0,0,0,0.5)] z-30 transition-opacity duration-200 ${
           orientation === 'horizontal' ? 'top-0 bottom-0 w-1' : 'left-0 right-0 h-1'
-        }`}
+        } ${isFading ? 'opacity-0' : 'opacity-100'}`}
         style={{ 
           left: orientation === 'horizontal' ? `${sliderPos}%` : '0',
           top: orientation === 'vertical' ? `${sliderPos}%` : '0',
-          transition: transitionStyle
+          transition: structuralTransition
         }}
       >
-        <div className={`absolute bg-white dark:bg-slate-900 rounded-full shadow-lg flex items-center justify-center border-2 border-slate-200 dark:border-slate-700 hover:scale-110 active:scale-90 transition-transform cursor-pointer ${
+        <div className={`absolute bg-white dark:bg-slate-900 rounded-full shadow-lg flex items-center justify-center border-2 border-slate-200 dark:border-slate-700 hover:scale-110 active:scale-90 transition-all cursor-pointer ${
           orientation === 'horizontal' 
             ? 'top-1/2 -translate-y-1/2 -translate-x-1/2 w-10 h-10' 
             : 'left-1/2 -translate-x-1/2 -translate-y-1/2 w-10 h-10'
@@ -131,7 +139,7 @@ const CompareSlider: React.FC<CompareSliderProps> = ({ before, after }) => {
       </div>
 
       {/* Interaction Hint */}
-      <div className={`absolute left-6 bottom-6 flex justify-center opacity-0 group-hover:opacity-100 transition-opacity z-20 pointer-events-none ${orientation === 'vertical' ? 'translate-y-[-40px]' : ''}`}>
+      <div className={`absolute left-6 bottom-6 flex justify-center opacity-0 group-hover:opacity-100 transition-all duration-300 z-20 pointer-events-none ${orientation === 'vertical' ? 'translate-y-[-40px]' : ''} ${isFading ? '!opacity-0' : ''}`}>
         <div className="bg-black/60 backdrop-blur-sm text-white text-[10px] font-bold px-4 py-2 rounded-full uppercase tracking-[0.2em]">
           Drag handle to compare
         </div>

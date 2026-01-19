@@ -10,6 +10,14 @@ import { DESIGN_STYLES, DEFAULT_EXAMPLES } from './constants';
 import { DesignStyle, ChatMessage, SavedDesign, StylePreset } from './types';
 import { reimagineRoom, editDesign, chatWithGemini } from './services/geminiService';
 
+// Fallback UUID generator for non-secure contexts
+const generateId = () => {
+  if (typeof crypto !== 'undefined' && crypto.randomUUID) {
+    return crypto.randomUUID();
+  }
+  return Math.random().toString(36).substring(2, 15) + Math.random().toString(36).substring(2, 15);
+};
+
 const App: React.FC = () => {
   const [originalImage, setOriginalImage] = useState<string | null>(null);
   const [generatedImage, setGeneratedImage] = useState<string | null>(null);
@@ -30,20 +38,34 @@ const App: React.FC = () => {
 
   // Load from LocalStorage
   useEffect(() => {
-    const saved = localStorage.getItem('lumina_saved_designs');
-    if (saved) setSavedDesigns(JSON.parse(saved));
-    
-    const presets = localStorage.getItem('lumina_style_presets');
-    if (presets) setStylePresets(JSON.parse(presets));
+    try {
+      const saved = localStorage.getItem('lumina_saved_designs');
+      if (saved) setSavedDesigns(JSON.parse(saved));
+      
+      const presets = localStorage.getItem('lumina_style_presets');
+      if (presets) setStylePresets(JSON.parse(presets));
+    } catch (e) {
+      console.warn("Failed to load from local storage:", e);
+    }
   }, []);
 
-  // Save to LocalStorage
+  // Save to LocalStorage with Error Handling
   useEffect(() => {
-    localStorage.setItem('lumina_saved_designs', JSON.stringify(savedDesigns));
+    try {
+      localStorage.setItem('lumina_saved_designs', JSON.stringify(savedDesigns));
+    } catch (e) {
+      if (e instanceof DOMException && (e.name === 'QuotaExceededError' || e.name === 'NS_ERROR_DOM_QUOTA_REACHED')) {
+        console.error("Local storage quota exceeded. Design history will not persist.");
+      }
+    }
   }, [savedDesigns]);
 
   useEffect(() => {
-    localStorage.setItem('lumina_style_presets', JSON.stringify(stylePresets));
+    try {
+      localStorage.setItem('lumina_style_presets', JSON.stringify(stylePresets));
+    } catch (e) {
+      console.error("Failed to save presets to local storage:", e);
+    }
   }, [stylePresets]);
 
   const resetChat = useCallback(() => {
@@ -178,16 +200,30 @@ const App: React.FC = () => {
 
   const handleSaveDesign = () => {
     if (!generatedImage || !originalImage) return;
+    
     const newDesign: SavedDesign = {
-      id: crypto.randomUUID(),
+      id: generateId(),
       timestamp: Date.now(),
       originalImage,
       generatedImage,
       style: selectedStyle,
       name: `Reimagined ${selectedStyle} ${savedDesigns.length + 1}`
     };
-    setSavedDesigns(prev => [...prev, newDesign]);
-    alert("Design saved to your collection!");
+
+    // Check storage size before attempting to update state and save
+    try {
+      const updatedDesigns = [...savedDesigns, newDesign];
+      const testString = JSON.stringify(updatedDesigns);
+      // LocalStorage typically has a 5MB limit. Base64 images are large.
+      if (testString.length > 5 * 1024 * 1024) {
+        alert("Your browser's storage is full. Please delete some old designs from the 'View Saved' folder before saving new ones.");
+        return;
+      }
+      setSavedDesigns(updatedDesigns);
+      alert("Design saved to your collection!");
+    } catch (e) {
+      alert("Could not save design. The images might be too large for browser storage. Try deleting old designs first.");
+    }
   };
 
   const onLoadDesign = (design: SavedDesign) => {
@@ -206,7 +242,7 @@ const App: React.FC = () => {
   const handleSavePreset = (name: string) => {
     const lastUserMsg = [...chatMessages].reverse().find(m => m.role === 'user');
     const newPreset: StylePreset = {
-      id: crypto.randomUUID(),
+      id: generateId(),
       name,
       style: selectedStyle,
       refinementPrompt: lastUserMsg?.text || ''

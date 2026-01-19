@@ -21,14 +21,14 @@ const Breadcrumbs: React.FC<BreadcrumbsProps> = ({ onReset, isResetVisible }) =>
           </div>
         </li>
 
-        <li className="hidden text-slate-300 dark:text-slate-700 font-light" aria-hidden="true">/</li>
+        <li className="text-slate-300 dark:text-slate-700 font-light" aria-hidden="true">/</li>
 
         {/* Workspace Segment */}
-        <li className="hidden items-center">
+        <li className="flex items-center">
           <div className="flex items-center gap-2 px-2 py-1 rounded-md hover:bg-slate-100 dark:hover:bg-slate-800 cursor-default transition-colors">
             <Icon name="Box" size={16} className="text-slate-400" />
-            <span className="text-slate-900 dark:text-slate-100 font-semibold whitespace-nowrap">Workspace</span>
-            <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-500 border border-amber-200 dark:border-amber-800/50 uppercase tracking-tighter">PRODUCTION</span>
+            <span className="text-slate-900 dark:text-slate-100 font-semibold whitespace-nowrap">Saved</span>
+            <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-500 border border-amber-200 dark:border-amber-800/50 uppercase tracking-tighter text-uppercase">Designs</span>
             <Icon name="ChevronsUpDown" size={14} className="text-slate-400" />
           </div>
         </li>

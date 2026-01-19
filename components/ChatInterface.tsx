@@ -90,7 +90,7 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({ onSendMessage, messages, 
             <div className="absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full bg-green-500 border-2 border-white dark:border-slate-900" />
           </div>
           <div>
-            <h3 className="font-bold text-slate-900 dark:text-slate-100 text-sm">Lumina Design Bot</h3>
+            <h3 className="font-bold text-slate-900 dark:text-slate-100 text-sm">Design Agent</h3>
             <span className="text-[10px] font-bold text-green-600 uppercase tracking-widest">Active Now</span>
           </div>
         </div>

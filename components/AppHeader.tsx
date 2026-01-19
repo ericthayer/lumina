@@ -3,15 +3,33 @@ import React from 'react';
 import Icon from './Icon';
 import ThemeToggle from './ThemeToggle';
 import Breadcrumbs from './Breadcrumbs';
+import { SavedDesign, StylePreset, DesignSet } from '../types';
 
 interface AppHeaderProps {
   onReset: () => void;
   isResetVisible: boolean;
   onToggleAgent: () => void;
   isAgentActive: boolean;
+  designs: SavedDesign[];
+  presets: StylePreset[];
+  sets: DesignSet[];
+  onLoadDesign: (design: SavedDesign) => void;
+  onApplyPreset: (preset: StylePreset) => void;
+  onLoadSet: (set: DesignSet) => void;
 }
 
-const AppHeader: React.FC<AppHeaderProps> = ({ onReset, isResetVisible, onToggleAgent, isAgentActive }) => {
+const AppHeader: React.FC<AppHeaderProps> = ({ 
+  onReset, 
+  isResetVisible, 
+  onToggleAgent, 
+  isAgentActive,
+  designs,
+  presets,
+  sets,
+  onLoadDesign,
+  onApplyPreset,
+  onLoadSet
+}) => {
   return (
     <header className="sticky top-0 z-50 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 h-14">
       <div className="max-w-full h-full px-4 flex items-center justify-between">
@@ -25,7 +43,16 @@ const AppHeader: React.FC<AppHeaderProps> = ({ onReset, isResetVisible, onToggle
           
           <span className="text-slate-300 dark:text-slate-700 font-light" aria-hidden="true">/</span>
           
-          <Breadcrumbs onReset={onReset} isResetVisible={isResetVisible} />
+          <Breadcrumbs 
+            onReset={onReset} 
+            isResetVisible={isResetVisible}
+            designs={designs}
+            presets={presets}
+            sets={sets}
+            onLoadDesign={onLoadDesign}
+            onApplyPreset={onApplyPreset}
+            onLoadSet={onLoadSet}
+          />
         </div>
 
         {/* Right Side: Search, Feedback, Toggle, User */}

@@ -7,7 +7,7 @@ import ChatInterface from './components/ChatInterface';
 import StyleInfoCard from './components/StyleInfoCard';
 import SavedDesignsModal from './components/SavedDesignsModal';
 import { DESIGN_STYLES, DEFAULT_EXAMPLES } from './constants';
-import { DesignStyle, ChatMessage, SavedDesign, StylePreset } from './types';
+import { DesignStyle, ChatMessage, SavedDesign, StylePreset, DesignSet } from './types';
 import { reimagineRoom, editDesign, chatWithGemini } from './services/geminiService';
 
 // Fallback UUID generator for non-secure contexts
@@ -32,6 +32,7 @@ const App: React.FC = () => {
   // Persistence state
   const [savedDesigns, setSavedDesigns] = useState<SavedDesign[]>([]);
   const [stylePresets, setStylePresets] = useState<StylePreset[]>([]);
+  const [designSets, setDesignSets] = useState<DesignSet[]>([]);
   const [activePresetName, setActivePresetName] = useState<string | null>(null);
 
   const carouselRef = useRef<HTMLDivElement>(null);
@@ -45,6 +46,9 @@ const App: React.FC = () => {
       
       const presets = localStorage.getItem('lumina_style_presets');
       if (presets) setStylePresets(JSON.parse(presets));
+
+      const sets = localStorage.getItem('lumina_design_sets');
+      if (sets) setDesignSets(JSON.parse(sets));
       
       const panelVisible = localStorage.getItem('lumina_panel_visible');
       if (panelVisible !== null) setIsAgentPanelVisible(panelVisible === 'true');
@@ -71,6 +75,14 @@ const App: React.FC = () => {
       console.error("Failed to save presets to local storage:", e);
     }
   }, [stylePresets]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem('lumina_design_sets', JSON.stringify(designSets));
+    } catch (e) {
+      console.error("Failed to save sets to local storage:", e);
+    }
+  }, [designSets]);
 
   useEffect(() => {
     localStorage.setItem('lumina_panel_visible', String(isAgentPanelVisible));
@@ -276,6 +288,15 @@ const App: React.FC = () => {
     setStylePresets(prev => prev.filter(p => p.id !== id));
   };
 
+  const handleLoadSet = (set: DesignSet) => {
+    // If set has designs, load the first one by default
+    if (set.designIds.length > 0) {
+      const firstDesign = savedDesigns.find(d => d.id === set.designIds[0]);
+      if (firstDesign) onLoadDesign(firstDesign);
+      setChatMessages(prev => [...prev, { role: 'model', text: `Loaded design set: ${set.name}. Exploring ${set.designIds.length} reimagined spaces.`, timestamp: Date.now() }]);
+    }
+  };
+
   const getProcessingText = () => {
     switch(processingStep) {
       case 1: return "Analyzing space architecture...";
@@ -292,6 +313,12 @@ const App: React.FC = () => {
         isResetVisible={!!originalImage} 
         onToggleAgent={() => setIsAgentPanelVisible(prev => !prev)}
         isAgentActive={isAgentPanelVisible}
+        designs={savedDesigns}
+        presets={stylePresets}
+        sets={designSets}
+        onLoadDesign={onLoadDesign}
+        onApplyPreset={handleApplyPreset}
+        onLoadSet={handleLoadSet}
       />
 
       <main className="max-w-7xl mx-auto px-4 py-8 grid grid-cols-1 lg:grid-cols-12 gap-8">

@@ -36,3 +36,10 @@ export interface StylePreset {
   style: DesignStyle;
   refinementPrompt: string;
 }
+
+export interface DesignSet {
+  id: string;
+  name: string;
+  designIds: string[];
+  timestamp: number;
+}

@@ -298,7 +298,7 @@ const App: React.FC = () => {
         }}
         currentView={view as any}
         onViewChange={setView as any}
-        onHelpClick={() => setView('helps')}
+        onHelpClick={() => setView('help')}
       />
 
       {view === 'library' ? (
@@ -391,7 +391,7 @@ const App: React.FC = () => {
                             <h3 className="text-2xl font-bold">Ready to Reimagine?</h3>
                             <button 
                               onClick={() => handleReimagine(selectedStyle)}
-                              className="w-full px-8 py-4 bg-blue-600 rounded-2xl font-bold hover:bg-blue-700 shadow-xl shadow-blue-500/40 transition-all active:scale-95"
+                              className="w-full px-8 py-4 bg-blue-600 rounded-2xl font-bold hover:bg-blue-700 transition-all active:scale-95"
                             >
                               Generate Initial Design
                             </button>

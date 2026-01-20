@@ -74,7 +74,7 @@ const AppHeader: React.FC<AppHeaderProps> = ({
             
             <div className="relative group ml-6">
               <div className="absolute inset-y-0 left-3 flex items-center pointer-events-none">
-                <Icon name="Search" size={14} className="text-slate-400" />
+                <Icon name="Search" size={14} className="text-slate-500" />
               </div>
               <input 
                 type="text" 

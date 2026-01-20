@@ -298,7 +298,7 @@ const App: React.FC = () => {
         }}
         currentView={view as any}
         onViewChange={setView as any}
-        onHelpClick={() => setView('help')}
+        onHelpClick={() => setView('helps')}
       />
 
       {view === 'library' ? (
